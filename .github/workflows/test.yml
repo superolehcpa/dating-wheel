@@ -1,0 +1,62 @@
+name: Test
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      TURBO_NO_UPDATE_NOTIFIER: 1
+      PRISMA_DISABLE_WARNINGS: 'true'
+      CI: 'true'
+      # Prisma 7 requires DATABASE_URL for `prisma generate`. A placeholder
+      # is sufficient — generate does not connect to the database.
+      DATABASE_URL: 'postgresql://ci:ci@localhost:5432/ci'
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma
+        run: pnpm --filter backend exec npx prisma generate
+
+      - name: Check i18n keys
+        run: pnpm test:i18n
+
+      - name: Run lint
+        run: pnpm lint
+
+      - name: Backend tests
+        run: pnpm --filter backend exec vitest run
+
+      - name: Frontend unit tests
+        run: pnpm --filter frontend exec vitest run
+
+      - name: Type check
+        if: github.event_name == 'pull_request'
+        run: pnpm type-check
+
+      - name: Build frontend
+        run: pnpm --filter frontend exec pnpm build-only
+
+      - name: Check for existence of a changeset
+        if: github.event_name == 'pull_request'
+        run: pnpm changeset status --since="origin/${{ github.base_ref }}"
