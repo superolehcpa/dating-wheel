@@ -1,0 +1,15 @@
+{
+  "name": "@opencupid/shared",
+  "version": "0.15.0",
+  "main": "index.ts",
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@prisma/client": "catalog:",
+    "@types/serve-static": "catalog:",
+    "serve-static": "catalog:",
+    "vite": "catalog:",
+    "vite-plugin-mkcert": "catalog:"
+  }
+}

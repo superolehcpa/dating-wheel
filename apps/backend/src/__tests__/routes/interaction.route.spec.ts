@@ -1,0 +1,375 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+import interactionRoutes from '../../api/routes/interaction.route'
+import { MockFastify, MockReply } from '../../test-utils/fastify'
+
+let fastify: MockFastify
+let reply: MockReply
+let mockService: any
+let mockProfileService: any
+let mockProfileMatchService: any
+let mockMapInteractionContext: (...args: unknown[]) => unknown
+
+vi.mock('../../services/interaction.service', () => ({
+  InteractionService: { getInstance: () => mockService },
+}))
+vi.mock('../../services/profile.service', () => ({
+  ProfileService: { getInstance: () => mockProfileService },
+}))
+vi.mock('../../services/profileMatch.service', () => ({
+  ProfileMatchService: { getInstance: () => mockProfileMatchService },
+}))
+vi.mock('../../api/mappers/interaction.mappers', () => ({
+  mapInteractionContext: (...args: unknown[]) => mockMapInteractionContext(...args),
+}))
+vi.mock('../../utils/wsUtils', () => ({
+  broadcastToProfile: vi.fn().mockReturnValue(true),
+}))
+vi.mock('../../services/webpush.service', () => ({
+  WebPushService: class {},
+}))
+vi.mock('../../services/notifier.service', () => ({
+  notifierService: { notifyProfile: vi.fn() },
+}))
+vi.mock('@/lib/appconfig', () => ({
+  appConfig: {
+    FRONTEND_URL: 'http://test',
+  },
+}))
+
+const makeReq = (overrides: any = {}) => ({
+  session: {
+    profileId: 'p1',
+    profile: { isDatingActive: false },
+  },
+  ...overrides,
+})
+
+beforeEach(async () => {
+  vi.clearAllMocks()
+  fastify = new MockFastify()
+  reply = new MockReply()
+  mockService = {
+    getLikesSent: vi.fn().mockResolvedValue([]),
+    getMatches: vi.fn().mockResolvedValue([]),
+    getLikesReceived: vi.fn().mockResolvedValue([]),
+    getNewMatchesCount: vi.fn().mockResolvedValue(0),
+    like: vi.fn(),
+    pass: vi.fn(),
+    updateLike: vi.fn(),
+  }
+  mockProfileService = {
+    getInteractionContextSourceById: vi.fn(),
+  }
+  mockProfileMatchService = {
+    areProfilesMutuallyCompatible: vi.fn().mockResolvedValue(false),
+  }
+  mockMapInteractionContext = vi.fn().mockReturnValue({ stub: 'context' })
+  await interactionRoutes(fastify as any, {})
+})
+
+describe('GET / (interaction stats)', () => {
+  it('returns stats on success', async () => {
+    const handler = fastify.routes['GET /']
+    mockService.getLikesSent.mockResolvedValue([{ id: '1' }])
+    mockService.getMatches.mockResolvedValue([{ id: '2' }])
+    mockService.getLikesReceived.mockResolvedValue([
+      { profile: null, isAnonymous: true, isMatch: false, createdAt: new Date().toISOString() },
+    ])
+    mockService.getNewMatchesCount.mockResolvedValue(2)
+
+    await handler(makeReq(), reply as any)
+    expect(reply.statusCode).toBe(200)
+    expect(reply.payload.success).toBe(true)
+    expect(reply.payload.stats.receivedLikes).toHaveLength(1)
+    expect(reply.payload.stats.newMatchesCount).toBe(2)
+  })
+
+  it('returns 500 on error', async () => {
+    const handler = fastify.routes['GET /']
+    mockService.getLikesSent.mockRejectedValue(new Error('fail'))
+
+    await handler(makeReq(), reply as any)
+    expect(reply.statusCode).toBe(500)
+  })
+})
+
+describe('POST /like/:targetId', () => {
+  it('likes a profile and returns the pair', async () => {
+    const handler = fastify.routes['POST /like/:targetId']
+    const pair = {
+      isMatch: false,
+      isNewLike: true,
+      to: { profile: { id: 'p2' }, isMatch: false, createdAt: new Date().toISOString() },
+      from: { profile: { id: 'p1' }, isMatch: false, createdAt: new Date().toISOString() },
+    }
+    mockService.like.mockResolvedValue(pair)
+
+    const req = makeReq({ params: { targetId: 'cm000000000000000000000p2' } })
+    await handler(req, reply as any)
+    expect(reply.statusCode).toBe(200)
+    expect(reply.payload.success).toBe(true)
+    // isNewLike is stripped from the response (internal only)
+    const { isNewLike: _, ...expectedPair } = pair
+    expect(reply.payload.pair).toStrictEqual(expectedPair)
+  })
+
+  it('sends notifications when isNewLike is true', async () => {
+    const { notifierService } = await import('../../services/notifier.service')
+    const handler = fastify.routes['POST /like/:targetId']
+    const pair = {
+      isMatch: false,
+      isNewLike: true,
+      to: { profile: { id: 'p2' }, isMatch: false, createdAt: new Date().toISOString() },
+      from: {
+        profile: { id: 'p1', publicName: 'Alice' },
+        isMatch: false,
+        createdAt: new Date().toISOString(),
+      },
+    }
+    mockService.like.mockResolvedValue(pair)
+
+    const req = makeReq({ params: { targetId: 'cm000000000000000000000p2' } })
+    await handler(req, reply as any)
+    expect(reply.statusCode).toBe(200)
+    expect(notifierService.notifyProfile).toHaveBeenCalled()
+  })
+
+  it('skips notifications when isNewLike is false', async () => {
+    const { notifierService } = await import('../../services/notifier.service')
+    const handler = fastify.routes['POST /like/:targetId']
+    const pair = {
+      isMatch: false,
+      isNewLike: false,
+      to: { profile: { id: 'p2' }, isMatch: false, createdAt: new Date().toISOString() },
+      from: {
+        profile: { id: 'p1', publicName: 'Alice' },
+        isMatch: false,
+        createdAt: new Date().toISOString(),
+      },
+    }
+    mockService.like.mockResolvedValue(pair)
+
+    const req = makeReq({ params: { targetId: 'cm000000000000000000000p2' } })
+    await handler(req, reply as any)
+    expect(reply.statusCode).toBe(200)
+    expect(notifierService.notifyProfile).not.toHaveBeenCalled()
+  })
+
+  it('returns 500 on error', async () => {
+    const handler = fastify.routes['POST /like/:targetId']
+    mockService.like.mockRejectedValue(new Error('fail'))
+
+    const req = makeReq({ params: { targetId: 'cm000000000000000000000p2' } })
+    await handler(req, reply as any)
+    expect(reply.statusCode).toBe(500)
+  })
+})
+
+describe('PATCH /like/:targetId', () => {
+  it('updates the isAnonymous flag', async () => {
+    const handler = fastify.routes['PATCH /like/:targetId']
+    const pair = {
+      isMatch: false,
+      to: {
+        profile: { id: 'p2' },
+        isMatch: false,
+        isAnonymous: false,
+        createdAt: new Date().toISOString(),
+      },
+      from: {
+        profile: { id: 'p1' },
+        isMatch: false,
+        isAnonymous: false,
+        createdAt: new Date().toISOString(),
+      },
+    }
+    mockService.updateLike.mockResolvedValue(pair)
+
+    const req = makeReq({
+      params: { targetId: 'cm000000000000000000000p2' },
+      body: { isAnonymous: false },
+    })
+    await handler(req, reply as any)
+    expect(reply.statusCode).toBe(200)
+    expect(reply.payload.success).toBe(true)
+    expect(reply.payload.pair).toStrictEqual(pair)
+    expect(mockService.updateLike).toHaveBeenCalledWith('p1', 'cm000000000000000000000p2', {
+      isAnonymous: false,
+    })
+  })
+
+  it('broadcasts ws:update_like to the recipient on every update', async () => {
+    const { broadcastToProfile } = await import('../../utils/wsUtils')
+    const handler = fastify.routes['PATCH /like/:targetId']
+    const pair = {
+      isMatch: false,
+      to: { profile: { id: 'p2' }, isMatch: false, isAnonymous: true },
+      from: { profile: { id: 'p1' }, isMatch: false, isAnonymous: true },
+    }
+    mockService.updateLike.mockResolvedValue(pair)
+
+    const req = makeReq({
+      params: { targetId: 'cm000000000000000000000p2' },
+      body: { isAnonymous: true },
+    })
+    await handler(req, reply as any)
+
+    expect(broadcastToProfile).toHaveBeenCalledWith(fastify, 'cm000000000000000000000p2', {
+      type: 'ws:update_like',
+      payload: pair.from,
+    })
+  })
+
+  it('returns 500 on error', async () => {
+    const handler = fastify.routes['PATCH /like/:targetId']
+    mockService.updateLike.mockRejectedValue(new Error('fail'))
+
+    const req = makeReq({
+      params: { targetId: 'cm000000000000000000000p2' },
+      body: { isAnonymous: true },
+    })
+    await handler(req, reply as any)
+    expect(reply.statusCode).toBe(500)
+  })
+})
+
+describe('POST /pass/:targetId', () => {
+  it('passes a profile', async () => {
+    const handler = fastify.routes['POST /pass/:targetId']
+    mockService.pass.mockResolvedValue(undefined)
+
+    const req = makeReq({ params: { targetId: 'cm000000000000000000000p2' } })
+    await handler(req, reply as any)
+    expect(reply.statusCode).toBe(200)
+    expect(reply.payload.success).toBe(true)
+  })
+
+  it('broadcasts ws:update_like to the recipient', async () => {
+    const { broadcastToProfile } = await import('../../utils/wsUtils')
+    const handler = fastify.routes['POST /pass/:targetId']
+    mockService.pass.mockResolvedValue(undefined)
+
+    const req = makeReq({ params: { targetId: 'cm000000000000000000000p2' } })
+    await handler(req, reply as any)
+
+    expect(broadcastToProfile).toHaveBeenCalledWith(fastify, 'cm000000000000000000000p2', {
+      type: 'ws:update_like',
+    })
+  })
+
+  it('returns 500 on error', async () => {
+    const handler = fastify.routes['POST /pass/:targetId']
+    mockService.pass.mockRejectedValue(new Error('fail'))
+
+    const req = makeReq({ params: { targetId: 'cm000000000000000000000p2' } })
+    await handler(req, reply as any)
+    expect(reply.statusCode).toBe(500)
+  })
+})
+
+describe('GET /received', () => {
+  it('returns received likes', async () => {
+    const handler = fastify.routes['GET /received']
+    const edges = [
+      { profile: null, isAnonymous: true, isMatch: false, createdAt: new Date().toISOString() },
+    ]
+    mockService.getLikesReceived.mockResolvedValue(edges)
+
+    await handler(makeReq(), reply as any)
+    expect(reply.statusCode).toBe(200)
+    expect(reply.payload.edges).toBe(edges)
+  })
+})
+
+describe('GET /sent', () => {
+  it('returns sent likes', async () => {
+    const handler = fastify.routes['GET /sent']
+    const edges = [{ profile: { id: 'p2' }, isMatch: false }]
+    mockService.getLikesSent.mockResolvedValue(edges)
+
+    await handler(makeReq(), reply as any)
+    expect(reply.statusCode).toBe(200)
+    expect(reply.payload.edges).toBe(edges)
+  })
+})
+
+describe('GET /matches', () => {
+  it('returns matches', async () => {
+    const handler = fastify.routes['GET /matches']
+    const edges = [{ profile: { id: 'p2' }, isMatch: true }]
+    mockService.getMatches.mockResolvedValue(edges)
+
+    await handler(makeReq(), reply as any)
+    expect(reply.statusCode).toBe(200)
+    expect(reply.payload.edges).toBe(edges)
+  })
+})
+
+describe('GET /context/:targetId', () => {
+  const targetId = 'cm000000000000000000000p2'
+
+  it('returns the mapped interaction context on success', async () => {
+    const handler = fastify.routes['GET /context/:targetId']
+    const raw = { id: 'p2', isDatingActive: false, blockedProfiles: [] }
+    mockProfileService.getInteractionContextSourceById.mockResolvedValue(raw)
+    mockMapInteractionContext = vi.fn().mockReturnValue({ canMessage: true })
+
+    await handler(makeReq({ params: { targetId } }), reply as any)
+
+    expect(reply.statusCode).toBe(200)
+    expect(reply.payload).toStrictEqual({ success: true, context: { canMessage: true } })
+    expect(mockProfileService.getInteractionContextSourceById).toHaveBeenCalledWith(targetId, 'p1')
+    expect(mockMapInteractionContext).toHaveBeenCalledWith(raw, false, 'p1')
+  })
+
+  it('checks mutual compatibility when both sides are dating-active', async () => {
+    const handler = fastify.routes['GET /context/:targetId']
+    const raw = { id: 'p2', isDatingActive: true, blockedProfiles: [] }
+    mockProfileService.getInteractionContextSourceById.mockResolvedValue(raw)
+    mockProfileMatchService.areProfilesMutuallyCompatible.mockResolvedValue(true)
+
+    const req = makeReq({
+      params: { targetId },
+      session: { profileId: 'p1', profile: { isDatingActive: true } },
+    })
+    await handler(req, reply as any)
+
+    expect(reply.statusCode).toBe(200)
+    expect(mockProfileMatchService.areProfilesMutuallyCompatible).toHaveBeenCalledWith('p1', 'p2')
+    expect(mockMapInteractionContext).toHaveBeenCalledWith(raw, true, 'p1')
+  })
+
+  it('returns 404 when the target profile does not exist', async () => {
+    const handler = fastify.routes['GET /context/:targetId']
+    mockProfileService.getInteractionContextSourceById.mockResolvedValue(null)
+
+    await handler(makeReq({ params: { targetId } }), reply as any)
+
+    expect(reply.statusCode).toBe(404)
+    expect(reply.payload.success).toBe(false)
+  })
+
+  it('returns 404 when the target has blocked the viewer (privacy)', async () => {
+    const handler = fastify.routes['GET /context/:targetId']
+    mockProfileService.getInteractionContextSourceById.mockResolvedValue({
+      id: 'p2',
+      isDatingActive: false,
+      blockedProfiles: [{ id: 'p1' }],
+    })
+
+    await handler(makeReq({ params: { targetId } }), reply as any)
+
+    expect(reply.statusCode).toBe(404)
+    expect(reply.payload.success).toBe(false)
+    expect(mockMapInteractionContext).not.toHaveBeenCalled()
+  })
+
+  it('returns 500 on service error', async () => {
+    const handler = fastify.routes['GET /context/:targetId']
+    mockProfileService.getInteractionContextSourceById.mockRejectedValue(new Error('boom'))
+
+    await handler(makeReq({ params: { targetId } }), reply as any)
+
+    expect(reply.statusCode).toBe(500)
+  })
+})

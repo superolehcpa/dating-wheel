@@ -1,0 +1,864 @@
+generator zod {
+  provider         = "zod-prisma-types"
+  output           = "../../../packages/shared/zod/generated"
+  createInputTypes = false
+  useMultipleFiles = true
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Gender {
+  male
+  female
+  agender
+  androgynous
+  bigender
+  cis_man
+  cis_woman
+  genderfluid
+  genderqueer
+  gender_nonconforming
+  hijra
+  intersex
+  pangender
+  transfeminine
+  trans_man
+  transmasculine
+  transsexual
+  trans_woman
+  two_spirit
+  non_binary
+  other
+  unspecified
+}
+
+enum Pronouns {
+  he_him
+  she_her
+  they_them
+  unspecified
+}
+
+enum HasKids {
+  yes
+  no
+  unspecified
+}
+
+enum RelationshipStatus {
+  single
+  in_relationship
+  married
+  divorced
+  widowed
+  other
+  unspecified
+}
+
+enum UserRole {
+  user
+  user_dating
+  admin
+  moderator
+}
+
+enum PostType {
+  OFFER
+  REQUEST
+}
+
+enum ContentKind {
+  post
+  event
+  community
+}
+
+enum ActivitySegment {
+  new
+  returning
+  frequent
+  dormant
+}
+
+model Tag {
+  id             String           @id @default(cuid())
+  slug           String           @unique
+  name           String           @unique
+  /// Locale the tag was originally created in
+  originalLocale String           @default("en")
+  isUserCreated  Boolean          @default(false)
+  isApproved     Boolean          @default(false)
+  isHidden       Boolean          @default(false)
+  isDeleted      Boolean          @default(false)
+  createdBy      String?
+  creator        User?            @relation("TagCreator", fields: [createdBy], references: [id], onDelete: SetNull)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  translations   TagTranslation[]
+  profiles       Profile[]        @relation("ProfileTags")
+  userContent    UserContent[]    @relation("UserContentTags")
+}
+
+model TagTranslation {
+  id     Int    @id @default(autoincrement())
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  tagId  String
+  locale String // e.g. "en", "de", "fr"
+  name   String // e.g. "Farm stay", "Ferien auf dem Bauernhof"
+
+  @@unique([tagId, locale])
+}
+
+model User {
+  id                      String     @id @default(cuid())
+  email                   String     @unique
+  passwordHash            String?
+  phonenumber             String?    @unique
+  tokenVersion            Int        @default(0)
+  loginToken              String?    @unique
+  loginTokenExp           DateTime?
+  isActive                Boolean    @default(true)
+  isBlocked               Boolean    @default(false)
+  isRegistrationConfirmed Boolean    @default(false)
+  createdAt               DateTime   @default(now())
+  updatedAt               DateTime   @updatedAt
+  lastLoginAt             DateTime?
+  language                String     @default("en")
+  originDomain            String
+  roles                   UserRole[] @default([user])
+  isAgency                Boolean    @default(false)
+  agencyTitle             String     @default("")
+
+  // relations
+  profile      Profile?  @relation
+  agencyModels Profile[] @relation("AgencyModels")
+  createdTags  Tag[]     @relation("TagCreator")
+
+  emailPreferences EmailPreference[]
+
+  pushSubscription          PushSubscription[]
+  // TODO: remove isPushNotificationEnabled — push state should be derived from PushSubscription existence
+  isPushNotificationEnabled Boolean            @default(false)
+}
+
+model Profile {
+  id                  String  @id @default(cuid())
+  publicName          String
+  country             String  @default("")
+  cityName            String  @default("")
+  isSocialActive      Boolean @default(false)
+  isDatingActive      Boolean @default(false)
+  isActive            Boolean @default(false)
+  isReported          Boolean @default(false)
+  isOnboarded         Boolean @default(false)
+  isCallable          Boolean @default(true)
+  hasFace             Boolean @default(false)
+  /// Set by the nightly activity job; see syncHiddenFromResults.
+  isHiddenFromResults Boolean @default(false)
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id])
+
+  work         String              @default("")
+  languages    String[]            @default([])
+  birthday     DateTime?
+  gender       Gender?
+  pronouns     Pronouns?
+  relationship RelationshipStatus?
+  hasKids      HasKids?
+
+  tags          Tag[]             @relation("ProfileTags")
+  ownedImages   Image[]           @relation("OwnedImages") // lifecycle (cascade-delete)
+  profileImages ImageAttachment[]
+
+  // Dating preferences
+  prefAgeMin Int?
+  prefAgeMax Int?
+  prefGender Gender[]  @default([])
+  prefKids   HasKids[] @default([])
+
+  lat Float?
+  lon Float?
+  // prefRadius       Int?    @default(50) // in km
+  // isLocationActive Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  conversationParticipants ConversationParticipant[]
+  conversationAsA          Conversation[]            @relation("ProfileA")
+  conversationAsB          Conversation[]            @relation("ProfileB")
+  Message                  Message[]
+
+  Conversation Conversation[]
+
+  localized LocalizedProfileField[]
+
+  // Blocklist
+  blockedProfiles   Profile[] @relation("BlockedProfiles")
+  blockedByProfiles Profile[] @relation("BlockedProfiles")
+
+  // Dating interactions
+  likesSent     LikedProfile[] @relation("LikesSent")
+  likesReceived LikedProfile[] @relation("LikesReceived")
+
+  hiddenProfiles HiddenProfile[] @relation("HiddenProfiles")
+  hiddenBy       HiddenProfile[] @relation("HiddenBy")
+
+  // Posts
+  userContent UserContent[]
+
+  // Activity tracking
+  sessionLogs      ProfileSessionLog[]
+  activitySummary  ProfileActivitySummary?
+  trustFlags       ProfileTrustFlag[]
+  eventAttendances EventAttendance[]
+
+  // Nearby signups digest
+  nearbySignupNotifications NearbySignupNotification[]
+
+  // VelvetDates extensions
+  profileKind        String              @default("client") // 'client' | 'model'
+  isVerified         Boolean             @default(false)
+  accountSource      String              @default("direct") // 'direct' | 'agency'
+  agencyName         String              @default("")
+  agencyOwnerId      String?
+  agencyOwner        User?               @relation("AgencyModels", fields: [agencyOwnerId], references: [id], onDelete: SetNull)
+  isFreeAccount      Boolean             @default(false)
+  revenueSharePct    Int                 @default(50)
+  earnedCredits      Int                 @default(0)
+  videoCount         Int                 @default(0)
+  bodyType           String              @default("")
+  englishLevel       String              @default("")
+  lookingFor         String              @default("")
+  personalityType    String              @default("")
+  traits             String[]            @default([])
+  hobbies            String[]            @default([])
+  credits            Int                 @default(20)
+  favoritesSent      FavoriteProfile[]   @relation("FavoritesSent")
+  favoritesReceived  FavoriteProfile[]   @relation("FavoritesReceived")
+  creditTransactions CreditTransaction[]
+  creditOrders       CreditOrder[]
+  mailsSent          MailMessage[]       @relation("MailsSent")
+  mailsReceived      MailMessage[]       @relation("MailsReceived")
+  earningsReceived   ProfileEarning[]    @relation("EarnedByProfile")
+  earningsPaid       ProfileEarning[]    @relation("PaidToProfile")
+  inventoryItems     InventoryItem[]
+  wheelSpins         WheelSpinLog[]
+  emoteCooldowns     EmoteCooldown[]
+  mailBonusClaims    MailBonusClaim[]
+
+  @@index([lat, lon])
+  @@index([agencyOwnerId])
+  @@index([profileKind])
+}
+
+model LocalizedProfileField {
+  id        String  @id @default(cuid())
+  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  profileId String
+  field     String // 'introSocial', 'introDating', etc.
+  locale    String // 'en', 'hu', etc.
+  value     String
+
+  @@unique([profileId, field, locale])
+  /// pg_trgm GIN index backing substring search and similarity() ranking in SearchService.
+  /// Declared here — not only in SQL — so Prisma sees it as part of the datamodel; an index
+  /// it cannot represent shows up as drift and gets dropped by every generated migration.
+  @@index([value(ops: raw("gin_trgm_ops"))], map: "LocalizedProfileField_value_trgm_idx", type: Gin)
+}
+
+model Image {
+  id             String  @id @default(cuid())
+  ownerProfileId String
+  ownerProfile   Profile @relation("OwnedImages", fields: [ownerProfileId], references: [id], onDelete: Cascade)
+
+  storagePath String  @unique
+  mimeType    String
+  width       Int?
+  height      Int?
+  contentHash String?
+  blurhash    String?
+  hasFace     Boolean @default(false)
+  isModerated Boolean @default(false)
+  isFlagged   Boolean @default(false)
+
+  /// Order within a Message's image grid. Profile and UserContent galleries order by ImageAttachment.position instead.
+  position Int    @default(0)
+  altText  String @default("")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  attachment     ImageAttachment?
+  messageGallery MessageImage?
+
+  @@index([ownerProfileId])
+}
+
+/// Membership of an Image in a Profile or UserContent gallery. Exactly one of
+/// profileId / userContentId is set (CHECK constraint in the migration), and the
+/// imageId primary key makes "an image is in at most one gallery" a DB invariant.
+/// position is drawn from a sequence: new rows always sort last and never
+/// collide; the lowest position in a gallery is its primary image. Positions are
+/// sparse — API DTOs expose the sorted index instead.
+model ImageAttachment {
+  imageId       String       @id
+  image         Image        @relation(fields: [imageId], references: [id], onDelete: Cascade)
+  profileId     String?
+  profile       Profile?     @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  userContentId String?
+  userContent   UserContent? @relation(fields: [userContentId], references: [id], onDelete: Cascade)
+  position      Int          @default(autoincrement())
+  /// Shown only to viewers the gallery's owning endpoint deems eligible; what
+  /// qualifies is that endpoint's business rule (profile galleries: mutual
+  /// dating matches). Profile galleries only, enforced by a CHECK constraint
+  /// until a UserContent gallery defines a rule of its own.
+  isRestricted  Boolean      @default(false)
+
+  @@unique([profileId, position])
+  @@unique([userContentId, position])
+}
+
+model MessageImage {
+  imageId   String  @id
+  image     Image   @relation(fields: [imageId], references: [id], onDelete: Cascade)
+  messageId String
+  message   Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([messageId])
+}
+
+model Conversation {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Active-pair uniqueness is enforced via a partial unique index in the migration SQL
+  // (Conversation_active_pair_key WHERE status != 'DISCARDED') — not representable in
+  // Prisma schema syntax.
+  profileA   Profile? @relation("ProfileA", fields: [profileAId], references: [id], onDelete: SetNull)
+  profileAId String?
+
+  profileB   Profile? @relation("ProfileB", fields: [profileBId], references: [id], onDelete: SetNull)
+  profileBId String?
+
+  participants ConversationParticipant[]
+  messages     Message[]
+  status       ConversationStatus        @default(INITIATED)
+
+  initiatorProfileId String?
+  initiator          Profile? @relation(fields: [initiatorProfileId], references: [id], onDelete: SetNull)
+
+  jitsiRoomId String?
+}
+
+model ConversationParticipant {
+  id        String  @id @default(cuid())
+  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  profileId String
+
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  conversationId String
+
+  lastReadAt DateTime?
+  isMuted    Boolean   @default(false)
+  isArchived Boolean   @default(false)
+  isCallable Boolean   @default(true)
+
+  @@unique([profileId, conversationId])
+}
+
+enum ConversationStatus {
+  INITIATED // Alice sent first message
+  ACCEPTED // Bob replied
+  BLOCKED // Either blocked
+  ARCHIVED // Archived by both or system
+  PENDING
+  DISCARDED
+}
+
+model LikedProfile {
+  id          String   @id @default(cuid())
+  from        Profile  @relation("LikesSent", fields: [fromId], references: [id])
+  fromId      String
+  to          Profile  @relation("LikesReceived", fields: [toId], references: [id])
+  toId        String
+  createdAt   DateTime @default(now())
+  isNew       Boolean  @default(true)
+  isAnonymous Boolean  @default(true)
+
+  @@unique([fromId, toId]) // Prevent double-like
+}
+
+model HiddenProfile {
+  id        String   @id @default(cuid())
+  from      Profile  @relation("HiddenProfiles", fields: [fromId], references: [id])
+  fromId    String
+  to        Profile  @relation("HiddenBy", fields: [toId], references: [id])
+  toId      String
+  createdAt DateTime @default(now())
+
+  @@unique([fromId, toId])
+}
+
+model Message {
+  id             String             @id @default(cuid())
+  conversation   Conversation       @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  conversationId String
+  sender         Profile            @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  senderId       String
+  content        String
+  messageType    String             @default("text/plain") // 'text/plain', 'audio/voice'
+  createdAt      DateTime           @default(now())
+  editedAt       DateTime?
+  attachment     MessageAttachment?
+  images         MessageImage[]
+
+  @@index([conversationId, createdAt])
+}
+
+model MessageAttachment {
+  id        String   @id @default(cuid())
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  messageId String   @unique
+  filePath  String
+  mimeType  String
+  fileSize  Int?
+  duration  Int? // duration in seconds for audio files
+  createdAt DateTime @default(now())
+}
+
+model PushSubscription {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  endpoint String @unique
+  p256dh   String
+  auth     String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  deviceInfo String? // optional: "Firefox", "Chrome", etc.
+  lastSeen   DateTime?
+}
+
+model UserContent {
+  id             String      @id @default(cuid())
+  kind           ContentKind
+  postedById     String
+  postedBy       Profile     @relation(fields: [postedById], references: [id], onDelete: Cascade)
+  content        String
+  isDeleted      Boolean     @default(false)
+  isVisible      Boolean     @default(true)
+  country        String?
+  cityName       String?
+  lat            Float?
+  lon            Float?
+  /// Origin of content imported from an external feed (e.g. "parasztsuli"); null for member-created content.
+  externalSource String?
+  /// The item's id at `externalSource`.
+  externalId     String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  post      PostContent?
+  event     EventContent?
+  community CommunityContent?
+  images    ImageAttachment[]
+  tags      Tag[]             @relation("UserContentTags")
+
+  @@unique([externalSource, externalId])
+  @@index([postedById])
+  @@index([kind])
+  @@index([createdAt])
+  @@index([kind, isVisible, isDeleted])
+  @@index([lat, lon])
+  /// pg_trgm GIN index backing the /search endpoint. See LocalizedProfileField.value.
+  @@index([content(ops: raw("gin_trgm_ops"))], map: "UserContent_content_trgm_idx", type: Gin)
+}
+
+model PostContent {
+  userContentId String      @id
+  userContent   UserContent @relation(fields: [userContentId], references: [id], onDelete: Cascade)
+  type          PostType
+}
+
+model EventContent {
+  userContentId String      @id
+  userContent   UserContent @relation(fields: [userContentId], references: [id], onDelete: Cascade)
+  startsAt      DateTime
+  venue         String?
+  /// The event's page at its external feed; null for member-created events.
+  externalUrl   String?
+
+  attendees EventAttendance[]
+
+  @@index([startsAt])
+}
+
+enum AttendanceStatus {
+  GOING
+  MAYBE
+}
+
+model EventAttendance {
+  eventContentId String
+  event          EventContent @relation(fields: [eventContentId], references: [userContentId], onDelete: Cascade)
+
+  profileId String
+  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  status    AttendanceStatus @default(GOING)
+  rsvpedAt  DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  @@id([eventContentId, profileId])
+  @@index([profileId, status])
+  @@index([eventContentId, status])
+}
+
+model CommunityContent {
+  userContentId String      @id
+  userContent   UserContent @relation(fields: [userContentId], references: [id], onDelete: Cascade)
+  yearFounded   Int?
+  description   String?
+  contactUrl    String?
+  contactEmail  String?
+}
+
+model ProfileSessionLog {
+  id        String   @id @default(cuid())
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  profileId String
+  startedAt DateTime @default(now())
+
+  @@index([profileId, startedAt])
+}
+
+model ProfileActivitySummary {
+  profileId        String          @id
+  profile          Profile         @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  lastSeenAt       DateTime
+  activeDays28     Int             @default(0)
+  sessions28       Int             @default(0)
+  segment          ActivitySegment @default(dormant)
+  demotionStreak   Int             @default(0)
+  segmentUpdatedAt DateTime        @default(now())
+}
+
+model ProfileTrustFlag {
+  id        String      @id @default(cuid())
+  profileId String
+  reason    TrustReason
+  flaggedAt DateTime    @default(now())
+  clearedAt DateTime?
+  clearedBy String?
+  evidence  String
+  flaggedBy String
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  // Partial index on active flags is defined in the migration SQL
+  // (not representable in Prisma schema syntax).
+
+  @@index([profileId, clearedAt])
+}
+
+enum TrustReason {
+  PROFILE_UNVETTED
+  SPAM_BURST
+}
+
+enum MessageTemplateType {
+  welcome
+}
+
+model MessageTemplate {
+  id        String              @id @default(cuid())
+  type      MessageTemplateType
+  locale    String
+  content   String
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+
+  @@unique([type, locale])
+}
+
+enum AccountDeletionReason {
+  technical_issue
+  not_a_good_fit
+  bad_experience
+  other
+}
+
+// Exit survey answer. Submitted after the account is gone, so deliberately not
+// linked to any user or profile.
+model AccountDeletionFeedback {
+  id        String                @id @default(cuid())
+  reason    AccountDeletionReason
+  comment   String?
+  createdAt DateTime              @default(now())
+}
+
+/// One row per nearby-signups digest email sent. Append-only; the next run's
+/// reference time and the per-dormancy cap are derived from these rows.
+model NearbySignupNotification {
+  id            String   @id @default(cuid())
+  profileId     String
+  profile       Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  sentAt        DateTime @default(now())
+  /// How many new nearby profiles triggered the email.
+  newCount      Int
+  /// Snapshot of who was counted, for attribution; not a relation.
+  newProfileIds String[] @default([])
+
+  @@index([profileId, sentAt])
+}
+
+/// What a user agreed to receive by email. Each email type maps to one scope
+/// (see EMAIL_TYPE_SCOPE); a missing row means the email is not sent.
+enum EmailScope {
+  /// Service messages: messages, likes, matches, welcome, onboarding reminders.
+  notifications
+  /// Re-engagement: nearby-signups digest, match reminders.
+  reminders
+  /// Opt-in; sent outside the app.
+  newsletter
+}
+
+/// How the current value of an EmailPreference was set.
+enum EmailPreferenceSource {
+  /// Written at account creation; not a choice the user made.
+  default
+  settings
+  unsubscribe_link
+  data_migration
+}
+
+/// One row per user and scope, written when the user is created.
+/// Who/when/how for consent (GDPR Art. 7(1)): userId, updatedAt, source.
+model EmailPreference {
+  userId    String
+  user      User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scope     EmailScope
+  granted   Boolean
+  source    EmailPreferenceSource
+  updatedAt DateTime              @updatedAt
+
+  @@id([userId, scope])
+  @@index([scope, granted])
+}
+
+model FavoriteProfile {
+  id        String   @id @default(cuid())
+  from      Profile  @relation("FavoritesSent", fields: [fromId], references: [id], onDelete: Cascade)
+  fromId    String
+  to        Profile  @relation("FavoritesReceived", fields: [toId], references: [id], onDelete: Cascade)
+  toId      String
+  createdAt DateTime @default(now())
+
+  @@unique([fromId, toId])
+  @@index([fromId, createdAt])
+}
+
+model CreditPackage {
+  id                 String   @id @default(cuid())
+  slug               String   @unique
+  name               String
+  credits            Int
+  priceCents         Int
+  starsPrice         Int      @default(50)
+  originalPriceCents Int?
+  discountPercent    Int?
+  badge              String?
+  isActive           Boolean  @default(true)
+  sortOrder          Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model CreditTariff {
+  key       String   @id
+  label     String
+  category  String   // 'chats' | 'mails' | 'other'
+  credits   Int
+  unit      String   @default("cr") // 'cr', 'cr/min', 'Free'
+  note      String?
+  sortOrder Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+model CreditTransaction {
+  id           String   @id @default(cuid())
+  profileId    String
+  profile      Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  amount       Int
+  balanceAfter Int
+  type         String
+  description  String
+  createdAt    DateTime @default(now())
+
+  @@index([profileId, createdAt])
+}
+
+model CreditOrder {
+  id                      String    @id @default(cuid())
+  profileId               String
+  profile                 Profile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  packageId               String?
+  packageName             String
+  credits                 Int
+  amountCents             Int
+  starsAmount             Int?
+  currency                String    @default("XTR")
+  provider                String    @default("telegram_stars")
+  status                  String    @default("pending")
+  invoiceUrl              String?
+  telegramPaymentChargeId String?   @unique
+  telegramUserId          String?
+  paidAt                  DateTime?
+  createdAt               DateTime  @default(now())
+
+  @@index([profileId, createdAt])
+}
+
+model MailMessage {
+  id          String    @id @default(cuid())
+  senderId    String
+  sender      Profile   @relation("MailsSent", fields: [senderId], references: [id], onDelete: Cascade)
+  recipientId String
+  recipient   Profile   @relation("MailsReceived", fields: [recipientId], references: [id], onDelete: Cascade)
+  subject     String
+  body        String
+  imagePaths  String[]  @default([])
+  isOfficial  Boolean   @default(false)
+  campaignKey String    @default("")
+  buttonsJson String    @default("[]")
+  isUnlocked  Boolean   @default(false)
+  unlockedAt  DateTime?
+  isRead      Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+
+  @@index([senderId, createdAt])
+  @@index([recipientId, createdAt])
+}
+
+model ProfileEarning {
+  id            String   @id @default(cuid())
+  profileId     String
+  profile       Profile  @relation("EarnedByProfile", fields: [profileId], references: [id], onDelete: Cascade)
+  payerId       String
+  payer         Profile  @relation("PaidToProfile", fields: [payerId], references: [id], onDelete: Cascade)
+  actionType    String
+  spentCredits  Int
+  sharePct      Int
+  earnedCredits Int
+  sourceType    String   @default("direct")
+  agencyName    String   @default("")
+  description   String
+  createdAt     DateTime @default(now())
+
+  @@index([profileId, createdAt])
+  @@index([payerId, createdAt])
+}
+
+model InventoryItem {
+  id         String   @id @default(cuid())
+  profileId  String
+  profile    Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  emoteKey   String
+  quantity   Int      @default(1)
+  timesUsed  Int      @default(0)
+  obtainedAt DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([profileId, emoteKey])
+  @@index([profileId])
+}
+
+model WheelSpinLog {
+  id          String   @id @default(cuid())
+  profileId   String
+  profile     Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  emoteKey    String
+  costCredits Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  @@index([profileId, createdAt])
+}
+
+model EmoteCooldown {
+  id         String   @id @default(cuid())
+  profileId  String
+  profile    Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  emoteKey   String
+  lastUsedAt DateTime @default(now())
+
+  @@unique([profileId, emoteKey])
+  @@index([profileId])
+}
+
+model AdBanner {
+  id          String   @id @default(cuid())
+  title       String   @default("")
+  subtitle    String   @default("")
+  badgeText   String   @default("Ad")
+  ctaText     String   @default("Open")
+  showBadge   Boolean  @default(true)
+  showTitle   Boolean  @default(true)
+  showCta     Boolean  @default(true)
+  targetUrl   String
+  imageUrl    String
+  imagePath   String   @default("")
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  clicksCount Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
+model AdBannerSettings {
+  id               String   @id @default("default")
+  intervalProfiles Int      @default(10)
+  updatedAt        DateTime @updatedAt
+}
+
+model SystemBroadcastConfig {
+  id                String   @id @default("default")
+  senderName        String   @default("DatingWheel")
+  welcomeEnabled    Boolean  @default(true)
+  welcomeSendToChat Boolean  @default(false)
+  welcomeSubject    String   @default("Welcome to DatingWheel! Claim +20 Bonus Credits")
+  welcomeBody       String   @default("Welcome to DatingWheel! Glad to have you on the platform.\n\nTo get +20 bonus credits on your balance, subscribe to our official Telegram channel and follow us on X below, then click Claim +20 Credits.")
+  telegramUrl       String   @default("https://t.me/DatingWheel")
+  telegramLabel     String   @default("Subscribe to Telegram")
+  xUrl              String   @default("https://x.com/DatingWheel")
+  xLabel            String   @default("Follow on X")
+  bonusCredits      Int      @default(20)
+  updatedAt         DateTime @updatedAt
+}
+
+model MailBonusClaim {
+  id          String    @id @default(cuid())
+  profileId   String
+  profile     Profile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  campaignKey String
+  mailId      String?
+  clickedKeys String[]  @default([])
+  credits     Int       @default(0)
+  claimedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@unique([profileId, campaignKey])
+  @@index([profileId])
+}

@@ -1,0 +1,61 @@
+.profile-marker {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.poi-avatar {
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid white;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  background-size: cover;
+}
+
+.poi-avatar-hidden {
+  background-color: var(--bs-secondary-bg);
+}
+
+.poi-avatar.highlighted {
+  box-shadow: 0 0 6px 3px rgba(var(--match-rgb), 0.7);
+  filter: drop-shadow(0 0 6px rgba(var(--match-rgb), 0.6));
+}
+
+// Filled heart on a potential dating match, in the top-left corner (the
+// post-it takes the top-right); a white outline and a shadow keep it
+// readable over the photo without a background.
+.match-indicator {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  width: 1rem;
+  height: 1rem;
+  display: flex;
+  color: rgb(var(--match-rgb));
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
+  pointer-events: none;
+
+  svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  path {
+    stroke: white;
+    stroke-width: 3px;
+    paint-order: stroke;
+  }
+}
+
+.post-indicator {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 1rem;
+  height: 1rem;
+  background: var(--postit-bg, #fff587);
+  border-radius: 3px 3px 3px 0;
+  box-shadow: 1px 2px 5px rgba(0, 0, 0, 0.3);
+  transform: rotate(-6deg);
+  pointer-events: none;
+}

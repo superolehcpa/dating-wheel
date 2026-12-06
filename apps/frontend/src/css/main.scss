@@ -1,0 +1,85 @@
+// Local branding/theming, fetched by the browser at runtime so a deployment can
+// bind-mount its own file over /var/www/custom.css without rebuilding the image.
+// Ships as apps/frontend/public/custom.css, kept empty: public/ is copied
+// verbatim into dist, so anything in it is shipped to every browser.
+// The ?runtime query is load-bearing: without it Vite resolves the import
+// against the public dir and inlines the placeholder into the bundle at build
+// time, which would make the bind mount a no-op.
+// For whoever writes the mounted file: an @import is hoisted above the rules of
+// this sheet, so its declarations lose ties at equal specificity — override with
+// a more specific selector or !important.
+@import url('/custom.css?runtime');
+
+// custom variables
+@import './theme.scss';
+
+// Open Props — shadow tokens only
+@import 'open-props/shadows.min.css';
+
+// Design tokens
+:root {
+  // ─── Surfaces ─────────────────────────────────────────────────────
+  // Consumed by the Bootstrap component overrides in theme.scss; the dark
+  // values are set in the [data-bs-theme='dark'] block below.
+  --surface-bg: #{$sand-lightest};
+  --surface-muted-bg: #{$gray-200};
+  --surface-muted-bg-rgb: #{to-rgb($gray-200)};
+  --surface-border: #{$gray-300};
+  --surface-border-rgb: #{to-rgb($gray-300)};
+  // Brightest surface in light mode, deepest in dark: inputs and chips.
+  --surface-inset-bg: #{$white};
+
+  // ─── Elevation ────────────────────────────────────────────────────
+  // Open Props switches these two on prefers-color-scheme; pinned here (and
+  // in the dark block) so shadows follow the app's colour mode instead.
+  --shadow-color: 220 3% 15%;
+  --shadow-strength: 1%;
+  --shadow-xs: var(--shadow-1);
+  --shadow-sm: var(--shadow-2);
+  --shadow-md: var(--shadow-3);
+  --shadow-lg: var(--shadow-4);
+
+  // ─── Border radii ────────────────────────────────────────────────
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+
+  // ─── Component tokens ────────────────────────────────────────────
+  --overlay-dark: rgba(0, 0, 0, 0.75);
+  --overlay-medium: rgba(0, 0, 0, 0.5);
+  // Info strip over card pictures (profile and event cards)
+  --overlay-card: rgba(80, 80, 80, 0.75);
+  // Potential dating match: halo and heart on map pins and grid cards
+  --match-rgb: 217, 83, 79;
+  // Potential dating match: wash over profile panels, match rows and cards
+  --dating-tint: rgba(var(--bs-dating-rgb), 0.12);
+}
+
+[data-bs-theme='dark'] {
+  --surface-bg: #{$night-700};
+  --surface-muted-bg: #{$night-600};
+  --surface-muted-bg-rgb: #{to-rgb($night-600)};
+  --surface-border: #{$night-500};
+  --surface-border-rgb: #{to-rgb($night-500)};
+  --surface-inset-bg: #{$night-900};
+
+  --shadow-color: 220 40% 2%;
+  --shadow-strength: 25%;
+
+  // `light` is used as a paper-toned surface (bg-light, btn-light), so it
+  // follows the mode instead of staying a bright slab on a dark page.
+  --bs-light: #{$night-600};
+  --bs-light-rgb: #{to-rgb($night-600)};
+
+  --bs-event-light: #{$event-light-dark};
+  --bs-event-light-rgb: #{to-rgb($event-light-dark)};
+  --bs-community-light: #{$community-light-dark};
+  --bs-community-light-rgb: #{to-rgb($community-light-dark)};
+  --bs-post-light: #{$post-light-dark};
+  --bs-post-light-rgb: #{to-rgb($post-light-dark)};
+}
+
+@import './layout.scss';
+@import './utils.scss';
+@import './components.scss';
+@import 'bootstrap-vue-next/dist/bootstrap-vue-next.css';

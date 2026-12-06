@@ -1,0 +1,624 @@
+{
+  "account_deleted": {
+    "comment_label": "Mesélj róla bővebben",
+    "comment_technical_issue": "Mi nem működött? Hálásak vagyunk a visszajelzésedért, mert így tudunk javítani az oldalon.",
+    "message": "A fiókodat töröltük. Elmondanád, miért döntöttél úgy, hogy elhagyod ezt a közösséget?",
+    "reason_bad_experience": "Rossz tapasztalatom volt itt",
+    "reason_not_a_good_fit": "Ez a közösség nem nekem való",
+    "reason_other": "Egyéb",
+    "reason_technical_issue": "Technikai problémáim adódtak az oldallal",
+    "submit_button": "Küldés",
+    "submit_error": "Valami hiba történt. Kérjük, próbáld újra.",
+    "thank_you": "Köszönjük a visszajelzésedet!"
+  },
+  "auth": {
+    "auth_id_input_empty": "Add meg e-mail címedet.",
+    "auth_id_input_label": "E-mail",
+    "auth_id_input_placeholder": " ",
+    "auth_id_intro": "Add meg az e-mail-címedet a regisztrációhoz vagy belépéshez",
+    "captcha_error": "Valami zökkenő van, próbáld újra?",
+    "captcha_input_label": "Emberi lény vagyok!",
+    "captcha_refresh": "Próbáld újra",
+    "captcha_success": "Hát persze. Elnézést a kérdésért.",
+    "captcha_verify": "Nézzük meg",
+    "captcha_verifying": "Egy pillanat...",
+    "login": "Tovább",
+    "magic_link_prompt": "Még egy gyors kérdés: emberi lény vagy?",
+    "request_new_link": "Kérek új belépő linket",
+    "token_check_email": "Küldtünk egy bejelentkezési linket ide: {email}. Kattints a linkre az emailben a belépéshez.",
+    "token_check_junk": "Ha nem érkezik meg, nézd meg a spam mappát is.",
+    "token_check_messages": "Nézz rá az üzeneteidre",
+    "token_different_device": "Úgy tűnik, a bejelentkezést egy másik eszközön kezdted el. Menj vissza, és add meg újra az email címedet.",
+    "token_expired": "Ez a link lejárt, kérj újat.",
+    "token_incorrect_email": "Rossz email címet adtál meg?",
+    "token_input_label": "Írd ide a kódot",
+    "token_invalid": "Ezt a linket már felhasználtad. Kérj új belépő linket.",
+    "token_invalid_feedback": "A kód 6 számjegyű",
+    "token_invalid_link": "Úgy tűnik, az emailben kapott link hibás. Írd be az üzenetben kapott kódot.",
+    "token_unknown_error": "Valami hiba történt. Kérlek, próbáld újra később.",
+    "unknown_error": "Váratlan hiba történt. Kérlek, próbáld újra később."
+  },
+  "authentication": {
+    "logout": "Kilépek"
+  },
+  "calls": {
+    "accept": "Fogadás",
+    "allow_calls_label": "Hívható vagyok",
+    "call_button_title": "Videóhívás",
+    "calling": "Hívás...",
+    "cancel_call": "Mégse",
+    "decline": "Elutasítás",
+    "incoming_call_from": "Bejövő hívás: {name}",
+    "open_to_calls_setting": "Elérhető vagyok videóhívásra",
+    "section_title": "Hívások"
+  },
+  "community": {
+    "actions": {
+      "cancel": "Mégse",
+      "create": "Mehet",
+      "save": "Közösség mentése"
+    },
+    "labels": {
+      "contact_email": "E-mail",
+      "contact_url": "Weboldal",
+      "content": "A közösségről",
+      "founded_since": "{year} óta",
+      "visibility": "Mutasd ezt a közösséget",
+      "year_founded": "Alapítás éve"
+    },
+    "messages": {
+      "error_load": "Nem sikerült betölteni a közösséget"
+    },
+    "placeholders": {
+      "contact_email": "hello@example.org",
+      "contact_url": "https://example.org",
+      "description": "Mesélj a közösségről…",
+      "name": "Közösség neve",
+      "year_unknown": "Nem tudom / nem biztos"
+    },
+    "share": {
+      "community_text": "{publicName} közösséget vezet — nézd meg"
+    }
+  },
+  "emails": {
+    "fallback_hint": "Ha a gomb nem működik, másold ki és illeszd be ezt a címsorba:",
+    "login_link": {
+      "callToActionLabel": "Belépek",
+      "contentBody": "Kattints a gombra a belépéshez:",
+      "footer": "Ha nem Te kérted ezt az emailt, nyugodtan hagyd figyelmen kívül.",
+      "subject": "Belépő link"
+    },
+    "nearby_digest": {
+      "callToActionLabel": "Megnézem az újakat",
+      "contentBody": "Szia, a legutóbbi látogatásod óta {count, plural, other {# új ember}} csatlakozott a közeledben. Nézz körül, és köszönj nekik!",
+      "subject": "Új emberek csatlakoztak a közeledben"
+    },
+    "new_like": {
+      "callToActionLabel": "Megnyitom",
+      "contentBody": "Szia, valaki Rád mosolygott!",
+      "footer": " ",
+      "subject": "Valaki rád mosolygott"
+    },
+    "new_match": {
+      "callToActionLabel": "Megnyitom",
+      "contentBody": "Szia, {name} és Te egymásra mosolyogtatok.",
+      "footer": " ",
+      "subject": "Rámosolyogtatok egymásra"
+    },
+    "new_message": {
+      "callToActionLabel": "Üzenet megnyitása",
+      "contentBody": "Szia, {sender} üzenetet küldött neked: {message}",
+      "footer": " ",
+      "subject": "Új üzeneted érkezett",
+      "voice_message": "Hangüzenetet küldött"
+    },
+    "onboarding_reminder": {
+      "callToActionLabel": "Befejezem a profilomat",
+      "contentBody": "Szia, elkezdted a profilod beállítását, de még nem fejezted be. Ha problémába ütköztél, vagy valami nem volt teljesen egyértelmű, válaszolj nyugodtan erre az emailre, szívesen segítünk. Szép napot!",
+      "subject": "Elkezdett regisztráció"
+    },
+    "unsubscribe_link": "Leiratkozás az értesítő levelekről",
+    "unsubscribe_link_nearby_signups": "Leiratkozás a közeledben csatlakozó új emberekről szóló levelekről",
+    "welcome": {
+      "callToActionLabel": "Kapcsolódj",
+      "contentBody": "Üdv a közösségben!",
+      "footer": " ",
+      "subject": "{siteName} Üdv az oldalon!"
+    }
+  },
+  "events": {
+    "actions": {
+      "add_to_calendar": "Hozzáadás naptárhoz",
+      "add_to_google_calendar": "Hozzáadás Google Naptárhoz",
+      "attend": "Részt veszek",
+      "attending": "Részt veszek",
+      "cancel": "Mégse",
+      "create": "Mehet",
+      "download_ics": ".ics fájl letöltése",
+      "save": "Esemény mentése"
+    },
+    "labels": {
+      "content": "Mi történik?",
+      "external_link": "Esemény linkje",
+      "starts_at": "Mikor?",
+      "venue": "Hol?",
+      "visibility": "Mutasd ezt az eseményt"
+    },
+    "messages": {
+      "error_load": "Nem sikerült betölteni az eseményt"
+    },
+    "placeholders": {
+      "content": "Mesélj az eseményről…",
+      "starts_at": "Válassz dátumot és időt",
+      "venue": "Helyszín vagy cím (opcionális)"
+    },
+    "share": {
+      "event_text": "{publicName} eseményt szervez — nézd meg"
+    }
+  },
+  "gender": {
+    "agender": "Agender",
+    "androgynous": "Androgün",
+    "bigender": "Bigender",
+    "cis_man": "Cis férfi",
+    "cis_woman": "Cis nő",
+    "female": "Nő",
+    "genderfluid": "Genderfluid",
+    "gender_nonconforming": "Nem konform",
+    "genderqueer": "Genderqueer",
+    "hijra": "Hidzsra",
+    "intersex": "Interszex",
+    "male": "Férfi",
+    "non_binary": "Nem bináris",
+    "other": "Egyéb",
+    "pangender": "Pangender",
+    "transfeminine": "Transzfeminin",
+    "trans_man": "Transz férfi",
+    "transmasculine": "Transzmaszkulin",
+    "transsexual": "Transzszexuális",
+    "trans_woman": "Transz nő",
+    "two_spirit": "Két szellem",
+    "unspecified": "Inkább nem mondom meg"
+  },
+  "haskids_label": {
+    "no": "Nincs gyereke",
+    "unspecified": "Inkább nem mondom meg",
+    "yes": "Van gyereke"
+  },
+  "haskids": {
+    "no": "Nem",
+    "unspecified": "Inkább nem mondom meg",
+    "yes": "Igen"
+  },
+  "haskids_preference": {
+    "no": "Nincs gyereke",
+    "unspecified": "Mindegy",
+    "yes": "Van gyereke"
+  },
+  "interactions": {
+    "anonymous_like_explanation": "Csak akkor derül ki, hogy tőled jött, ha visszamosolyog rád.",
+    "anonymous_toggle_anonymous": "Nem",
+    "anonymous_toggle_question": "Lássa, hogy ki küldte?",
+    "anonymous_toggle_reveal": "Igen",
+    "cancel_button": "Talán később",
+    "its_a_match": "Kölcsönös!",
+    "like_error": "Hoppá, ez nem működött. Kérjük, próbáld meg újra.",
+    "like_them_back": "Visszamosolygok",
+    "name_smiled_at_you": "{name} rádmosolygott!",
+    "pass_button_title": "Passzolok",
+    "revealed_like_explanation": "Látni fogja, hogy Te küldted.",
+    "send_a_like": "Rámosolygok",
+    "send_a_message": "Üzenetet küldök neki",
+    "send_them_a_message": "Küldj neki egy üzenetet.",
+    "they_liked_you": "Rád mosolygott!",
+    "you_liked_them": "Rámosolygok",
+    "you_messaged_them": "Üzenetet küldtél neki",
+    "you_smiled_at": "Rámosolyogtál!",
+    "you_smiled_at_each_other": "{name} és Te egymásra mosolyogtatok"
+  },
+  "map": {
+    "layer_control": {
+      "aria_label": "Térképrétegek",
+      "communities": "Közösségek",
+      "events": "Események",
+      "people": "Komák",
+      "posts": "Keres-kínál"
+    }
+  },
+  "matches": {
+    "anonymous_like_hint": "Egyelőre névtelenül mosolygott rád. De a Komakeresőben rátalálhatsz - ha Te is rámosolyogsz, ki fog derülni, ki küldte. Ha valakit ilyen jelöléssel látsz, könnyen lehet, hogy egymást keresitek:",
+    "anonymous_like_hint_cta": "A Komakeresőhöz",
+    "notifications": {
+      "you_have_likes": "{count, plural, one {Valaki rád mosolygott} other {Többen rád mosolyogtak}}"
+    },
+    "pass_confirm_dialog": {
+      "liked_button_no": "Nem!",
+      "liked_button_yes": "Igen, visszavonom",
+      "matched_button_no": "Inkább nem",
+      "matched_button_yes": "Igen, passzolok",
+      "question_liked": "Korábban rámosolyogtál.  Meggondoltad magad?",
+      "question_matched": "Egymásra mosolyogtatok. TÉNYLEG passzolni szeretnél?",
+      "title": "De várj..."
+    },
+    "received_likes": "{count, plural, =0 {Még nincs ❤️-od} one {# ❤️-ot kaptál} other {# ❤️-od van}}",
+    "you_matched_with": "{name} visszamosolygott",
+    "you_received_like": "Valaki rád mosolygott!"
+  },
+  "messaging": {
+    "already_sent_waiting": "Már küldtél neki üzenetet. Amint válaszol, folytathatod a beszélgetést.",
+    "attach_image": "Kép csatolása",
+    "block_member": "Tag letiltása",
+    "cancel_edit": "Szerkesztés megszakítása",
+    "conversation_load_failed": "Nem sikerült betölteni a beszélgetést. Kérjük, próbáld újra.",
+    "conversation_not_found": "Nincs ilyen beszélgetés",
+    "edit_message": "Üzenet szerkesztése",
+    "edit_no_longer_possible": "Közben válasz érkezett, ezért az üzenet már nem szerkeszthető. A szöveged az üzenetmezőben maradt.",
+    "edited": "szerkesztve",
+    "editing_message": "Üzenet szerkesztése",
+    "first_message_rule": "Ez lesz az első üzeneted {name} részére. Az ő magánszférája védelmében először csak 1 üzenetet küldhetsz – miután válaszol, bármennyit írhatsz majd.",
+    "hide": "Elrejtés",
+    "hide_hint": "Beszélgetés elrejtése",
+    "loading_older_messages": "Régebbi üzenetek betöltése…",
+    "message_input_placeholder": "...",
+    "message_sent_success": "Az üzeneted megérkezett a postafiókjába.",
+    "my_conversations": "Beszélgetéseim",
+    "my_turn": "Én jövök",
+    "new_messages": "Új üzenet",
+    "no_messages_cta": "A térképhez",
+    "no_messages_placeholder": "Itt találod majd a beszélgetéseidet.",
+    "open_photo": "Fotó megnyitása",
+    "page_title": "Üzenetek",
+    "partner_interests": "{name} érdeklődési körei",
+    "partner_languages": "Ezeken a nyelveken beszél:",
+    "save_edit_button": "Mentés",
+    "send_message_button": "Küldés",
+    "send_message_to_user": "Üzenet {name} részére",
+    "send_mode_click": "Kattintással küldés",
+    "send_mode_press_enter": "Enter-rel küldés",
+    "their_turn": "Ő jön",
+    "unhide": "Megjelenítés",
+    "unhide_hint": "Beszélgetés megjelenítése",
+    "unknown_sender": "Valaki",
+    "voice": {
+      "confirm_cancel_button": "Mégsem",
+      "confirm_send_button": "Küldés",
+      "confirm_send_title": "Elküldöd?",
+      "discard": "Felvétel törlése",
+      "errors": {
+        "mic_access_failed": "Nem sikerült hozzáférni a mikrofonhoz.",
+        "mic_not_found": "Nem található mikrofon. Ellenőrizd a hangbemeneti eszközt.",
+        "not_supported": "Ez a böngésző nem támogatja a hangfelvételt.",
+        "permission_denied": "A mikrofon használata le van tiltva. Engedélyezd a böngészőben a hangüzenetek felvételéhez.",
+        "recording_failed": "A felvétel nem sikerült."
+      },
+      "start_recording": "Hangüzenet",
+      "voice_message_notification": "hangüzenetet küldött",
+      "voice_message_preview": "Hangüzenet"
+    }
+  },
+  "myprofile": {
+    "prefs": {
+      "cancel": "Mégsem",
+      "save": "Rendben"
+    }
+  },
+  "nav": {
+    "inbox": "Üzenetek",
+    "profile": "Profilom"
+  },
+  "onboarding": {
+    "age_subtitle": "Ennyi ideje élek ezen a bolygón",
+    "age_title": "Ekkor születtem:",
+    "back_button": "Vissza",
+    "confirmation": {
+      "browse_button": "Tovább a térképhez",
+      "match_preview_hint": "Így jelenik meg valaki, akivel megegyeznek a preferenciáitok. Ha szeretnél vele kapcsolódni, mosolyogj rá!",
+      "title": "Kész!"
+    },
+    "dating_intro_hint": "Ezt csak olyanok fogják olvasni, akik szintén párt (is) keresnek.  Ha inkább későbbre hagynád ezt, hagyd üresen.",
+    "dating_intro_placeholder": "Milyen kapcsolódást keresek...",
+    "dating_intro_title": "Kit keresek",
+    "dating_mode_step_hint_active": "Ezzel bekapcsolod a párkereső profilt, amin keresztül kapcsolódhatsz másokkal, akik szintén hasonló céllal (is) vannak itt.  A következő lépésben adj meg egy pár adatot és állítsd be, kikkel szeretnél találkozni.  Csak azok fogják látni az adataidat, akikkel kölcsönösen megfeleltek egymás preferenciáinak.",
+    "dating_mode_step_hint_inactive": "Ezt később is be- és kikapcsolhatod a profil oldaladon.",
+    "dating_mode_step_title": "Szeretnéd a párkereső módot is használni?",
+    "dating_mode_switch": "Párkereső mód",
+    "dating_preferences_title": "Kit keresek?",
+    "gender_subtitle": "Így azonosítom magam",
+    "help": {
+      "button_hint": "Segítség",
+      "close": "Bezárás",
+      "contact": "E-mailben is elérsz minket:",
+      "error": "Valami hiba történt. Kérjük, próbáld újra.",
+      "prompt": "Elakadtál? Írd meg, mi nem sikerült.",
+      "send": "Küldés",
+      "sent": "Köszönjük, megkaptuk az üzenetedet!"
+    },
+    "interests_hint": "Kezdj el beírni egy érdeklődési kört, majd válaszd ki a listából.  Több címkét is hozzáadhatsz.",
+    "interests_popular_heading": "Mások itt ezekre kíváncsiak:",
+    "interests_title": "Mi érdekel?",
+    "languages_subtitle": "Ezeken a nyelveken beszélek:",
+    "languages_title": "Nyelvek",
+    "location_hint": "Kezdd el beírni a városod vagy falvad nevét, majd válaszd ki a listából.",
+    "location_title": "Hol laksz?",
+    "photos_missing_add": "Profilkép hozzáadása",
+    "photos_missing_continue": "Folytatás profilkép nélkül",
+    "photos_missing_warning": "Profilkép nélkül nem fogod látni mások képeit.",
+    "photos_no_face_add": "Profilképek módosítása",
+    "photos_no_face_continue": "Folytassuk így",
+    "photos_no_face_warning": "Az első kép lesz a profilképed. Mások képeit csak akkor fogod látni, ha az első helyen az arcodat mutató fénykép áll. Tölts fel egy arcképet, és húzd az első helyre. (Ezt később is bármikor megteheted.)",
+    "photos_title": "Képeim",
+    "relationship_title": "Családi helyzetem",
+    "social_intro_hint": "Mit érdemes rólam tudni? Kit, mit keresek? (Később is bármikor kitöltheted.)",
+    "social_intro_placeholder": "Rövid bemutatkozó",
+    "social_intro_subtitle": "Mesélj egy kicsit magadról. ",
+    "social_intro_title": "Pár szóban magamról",
+    "welcome_subtitle": "Adj meg néhány infót magadról.",
+    "welcome_title": "Légy üdvözölve nálunk.",
+    "wizard": {
+      "cancel": "Inkább mégse",
+      "continue": "Tovább",
+      "dating_intro_text": "Most először használod a Párkereső módot. Írj néhány dolgot, amit szívesen elmondanál magadról. Ezeket csak azok fogják látni, akik szintén párt keresnek, és megegyeznek a preferenciáitok. Később is bármikor változtathatod a profilodon.",
+      "dating_modal_title": "Párkereső profilom",
+      "finish": "Befejezés",
+      "next": "Tovább",
+      "previous": "Előző"
+    }
+  },
+  "posts": {
+    "actions": {
+      "cancel": "Mégse",
+      "contact": "Kapcsolatfelvétel",
+      "create": "Feltöltöm",
+      "create_advert_cta_title": "Keres-kínál hirdetés",
+      "create_community_cta_title": "Közösséget hozok létre",
+      "create_cta_title": "Feladok egy hirdetést",
+      "create_event_cta_title": "Eseményt szervezek",
+      "delete": "Törlés",
+      "edit": "Szerkesztés",
+      "hide": "Elrejtés (törlés nélkül)",
+      "save": "Hirdetés mentése",
+      "show": "Mutasd a hirdetést"
+    },
+    "create_title": "Keres-kínál hirdetés",
+    "edit_title": "Hirdetés szerkesztése",
+    "labels": {
+      "content": "Tartalom",
+      "visibility": "Látható?"
+    },
+    "messages": {
+      "confirm_delete": "Biztosan törölni szeretnéd ezt a hirdetést?",
+      "error_load": "Nem sikerült betölteni a hirdetéseket",
+      "no_posts": "Nincsenek hirdetések"
+    },
+    "placeholders": {
+      "content": "Írd le, mit kínálsz vagy mit keresel"
+    },
+    "share": {
+      "post_text": "{publicName} posztolt valamit — nézd meg"
+    },
+    "types": {
+      "OFFER": "Kínál",
+      "REQUEST": "Keres"
+    }
+  },
+  "profiles": {
+    "dating_match": "A párkereső preferenciáitok megegyeznek",
+    "back_button_title": "Vissza",
+    "blocklist": {
+      "block_confirm_message": "Nem fogod többé látni.",
+      "confirmation_no": "Inkább ne",
+      "confirmation_yes": "Igen, letiltom",
+      "dialog_message_1": "Ha ez a személy zavar téged, itt le tudod tiltani. Ezután nem fog tudni üzeneteket küldeni Neked, sem bármilyen interakcióba lépni a profiloddal. Sehol nem fog megjelenni neked  a továbbiakban, mintha soha nem is létezett volna.",
+      "dialog_message_2": "Nem kap értesítést róla, hogy letiltottad.",
+      "dialog_title": "Profil letiltása"
+    },
+    "browse": {
+      "filters": {
+        "locate_button_title": "Keress körülöttem",
+        "search_placeholder": "Keresés"
+      },
+      "grid": {
+        "add_tag": "+ címke",
+        "close": "Rács bezárása",
+        "empty_hint": "Próbálj más szűrőket",
+        "empty_title": "Itt még nincs senki",
+        "invite_friend": "Hívj meg egy barátot",
+        "loading": "Közeli elemek betöltése",
+        "location_label": "Térképterület helye",
+        "location_placeholder": "Keress települést",
+        "open_button": "{count} a közelben",
+        "open_button_empty": "Lista nézet",
+        "show_filters": "Szűrők megjelenítése",
+        "show_on_map": "Megjelenítés a térképen",
+        "since_clear": "Mutass mindenkit",
+        "since_empty_hint": "Nincs új tagunk ezen a környéken.",
+        "tags_label": "Szűrés címkék szerint",
+        "title": "Ez a térképterület",
+        "title_named": "{place} és környéke",
+        "types_label": "Tartalomtípusok"
+      },
+      "invite_button": "Megosztás",
+      "no_results_cta_title": "Nem találtunk tagokat a környékeden. Hívj meg valakit {city} közeléből!"
+    },
+    "forms": {
+      "age_range": "Korosztály",
+      "city_search_failed": "Átmeneti hiba miatt ez most éppen nem működik, elnézést kérünk. Próbáld újra egy kicsit később!",
+      "city_search_no_match": "Nem találtunk ilyen települést. Próbáld a legközelebbi nagyobb település nevével.",
+      "city_search_placeholder": "Helyek keresése",
+      "city_start_typing": "Kezdd el beírni a városod nevét",
+      "dating_mode": "Párkereső mód",
+      "dating_mode_toggle_hint": "Mások (és a saját) magánéletének védelme érdekében ezt a beállítást naponta csak egyszer változtathatod meg.",
+      "dating_mode_view": "Párkereső nézet",
+      "dating_mode_view_hint_active": "Ezt látják azok, akikkel kölcsönösen megfeleltek egymás preferenciáinak.",
+      "dating_profile_tab": "Profilom",
+      "edit_button_hint": "Szerkesztés",
+      "edit_titles": {
+        "gender_identity": "Nemem",
+        "hasKids": "Gyerekek",
+        "introDatingLocalized": "Kivel találkoznék",
+        "introSocialLocalized": "Rólam",
+        "languages": "Nyelvek",
+        "location": "Hely",
+        "profileImages": "Fotók",
+        "pronouns": "Névmások",
+        "publicName": "Név",
+        "relationshipStatus": "Kapcsolati állapot",
+        "tags": "Érdeklődési körök"
+      },
+      "fewer_options": "Kevesebb lehetőség",
+      "intro_placeholder": "Mesélj egy kicsit magadról",
+      "introtext_multilang_hint": "A bemutatkozó szövegedet több nyelven is megírhatod. Mások az általuk preferált nyelven fogják látni, vagy az alapértelmezett változatot, ha az ő nyelvük nem elérhető.",
+      "intro_who_placeholder": "Kivel szeretnél találkozni?",
+      "kids_label": "Vannak gyerekeid?",
+      "kids_preference_label": "Gyerekei?",
+      "more_options": "További lehetőségek...",
+      "my_dating_profile": "Párkereső profilom",
+      "my_preferences": "Kit keresek?",
+      "name_first_name_only": "Csak a keresztnevedet",
+      "name_label": "A keresztnevem...",
+      "preview_language": "Előnézeti nyelv",
+      "preview_profile": "Profilom előnézete",
+      "preview_profile_hint": "Így látják mások a profilomat",
+      "pronouns_label": "Úgy hivatkoznak rám, mint...",
+      "relationship_label": "Én...",
+      "save_changes_hint": "Kész a szerkesztés",
+      "tab_posts": "Hirdetéseim",
+      "tab_profile": "Profilom",
+      "tag_add_placeholder": "Új címke",
+      "tag_no_results": "Nem találtam hasonlót.",
+      "tag_search_placeholder": "Érdeklődési körök...",
+      "tags_placeholder": "Érdeklődési körök"
+    },
+    "gender_edit_label": "nemem",
+    "image_editor": {
+      "delete_button_title": "Kép eltávolítása",
+      "restricted_title": "Rejtett fotó. Csak azok a párkeresők látják, akikkel kölcsönösen megfelelünk egymás preferenciáinak.",
+      "restricted_title_inactive": "Rejtett fotó. Amíg a párkereső mód ki van kapcsolva, senki sem látja."
+    },
+    "image_upload": {
+      "add_from_phone": "Kép egy albumból",
+      "errors": {
+        "unknown": "Valami hiba történt. Kérjük, próbáld újra."
+      },
+      "looks_good": "Jó lesz, mehet",
+      "nevermind": "Mégse",
+      "restrict_hint": "Rajtuk kívül senki sem látja a fotót. Jelöld be, ha szeretnél egy kicsit többet megmutatni magadról azoknak, akikkel összeilletek.",
+      "restrict_label": "Ezt a képet csak azok a párkeresők lássák, akikkel kölcsönösen megfelelünk egymás preferenciáinak",
+      "take_photo": "Lövök egy fotót",
+      "title": "Kép hozzáadása",
+      "try_another": "Válassz másik képet"
+    },
+    "more_options_button_title": "További lehetőségek",
+    "photo_hidden_no_face": "Nem látod ezt a képet, mert a profilodon nincs arcodat mutató fotó.",
+    "profile_not_found": "Nincs ilyen profil",
+    "pronouns_edit_label": "névmások"
+  },
+  "pronouns": {
+    "he_him": "Ő/Ő",
+    "she_her": "Ő/Ő",
+    "they_them": "Ők/azok",
+    "unspecified": "egyéb"
+  },
+  "relationship": {
+    "divorced": "Elvált",
+    "in_relationship": "Kapcsolatban",
+    "married": "Házas",
+    "other": "Egyéb (bonyolult)",
+    "single": "Szingli",
+    "unspecified": "Inkább nem mondom meg",
+    "widowed": "Özvegy"
+  },
+  "settings": {
+    "calls_opt_in_hint": "Ezt minden tagnál külön is letilthatod. Ha egyáltalán nem szeretnél videóhívásokat fogadni, vedd ki a pipát.",
+    "close_account_button": "Fiók törlése",
+    "close_account_confirm_label": "Add meg az e-mail címedet a megerősítéshez",
+    "close_account_dialog_message": "Ez véglegesen törli a fiókodat és az összes kapcsolódó adatot. Ez a művelet nem visszavonható.",
+    "close_account_dialog_title": "Fiók törlése",
+    "close_account_ok_button": "Fiók végleges törlése",
+    "color_mode_dark": "Váltás sötét módra",
+    "color_mode_light": "Váltás világos módra",
+    "email_notifications_opt_in": "e-mail",
+    "newsletter_opt_in": "Kérek alkalmi hírlevelet",
+    "newsletter_opt_in_hint": "Közösségi hírek, új funkciók, ilyesmi. Bármikor leiratkozhatsz.",
+    "notifications_label": "Értesítések",
+    "notifications_opt_in": "Ha üzenetet kapok, vagy rám mosolyog valaki...",
+    "push_notify_messages": "mobil értesítés (push)",
+    "reminders_opt_in": "Kérek emlékeztető leveleket",
+    "reminders_opt_in_hint": "Ha új emberek csatlakoznak a közeledben, vagy egy kapcsolat rád vár. Bármikor kikapcsolhatod.",
+    "title": "Beállítások"
+  },
+  "uicomponents": {
+    "back_button_title": "Vissza",
+    "connection_error": {
+      "description": "Elnézést a fennakadásért. A gépmanók dolgoznak rajta, mindjárt visszatérünk.",
+      "title": "Nem te vagy az oka, mi vagyunk."
+    },
+    "dialog_cancel_button": "Bezár",
+    "edit_button_title": "Szerkesztés",
+    "error": {
+      "rate_limit": "Hé, lassíts egy kicsit!",
+      "title": "Itt elakadtunk."
+    },
+    "install_banner": {
+      "install": "Telepítem",
+      "message": "Telepítsd az alkalmazást erre a telefonra"
+    },
+    "just_now": "épp most",
+    "loading": {
+      "loading": "Betöltés..."
+    },
+    "network_offline": {
+      "description": "Ellenőrizd a hálózati kapcsolatot, amint visszatér, ott folytatjuk, ahol abbahagytad.",
+      "title": "Úgy tűnik, nincs internetkapcsolatod."
+    },
+    "share_dialog": {
+      "button_copied": "Másolva",
+      "button_copy": "Másolás",
+      "share_text": "{publicName} meghívott, hogy csatlakozz a {siteName}-hez",
+      "share_title": "Nézd meg a {siteName}-t"
+    },
+    "submitbutton": {
+      "working": "Dolgozom..."
+    },
+    "update_banner": {
+      "message": "Új verzió jelent meg, frissítsünk?",
+      "reload": "Frissítsd"
+    },
+    "visibility_toggle": {
+      "hide": "Elrejtés (de nem törlés)",
+      "show": "Megjelenítés"
+    }
+  },
+  "unsubscribe": {
+    "all_already_body": "Egyik levelünkre sem vagy feliratkozva.",
+    "all_button": "Leiratkozás minden levelünkről",
+    "all_done_body": "Nem küldünk több levelet, csak az általad kért bejelentkezési linkeket.",
+    "already_body": "Már nem küldünk neked értesítő e-maileket.",
+    "already_title": "Már le vagy iratkozva",
+    "confirm_body": "Nem fogsz több értesítő e-mailt kapni. Bármikor bejelentkezve módosíthatod a beállításokat.",
+    "confirm_button": "Leiratkozom",
+    "confirm_title": "Leiratkozol az e-mail értesítésekről?",
+    "done_body": "Mostantól nem küldünk neked értesítő e-maileket.",
+    "done_title": "Sikeresen leiratkoztál",
+    "error_body": "Ez a leiratkozási link érvénytelen vagy lejárt. Kérjük, jelentkezz be a beállítások módosításához.",
+    "error_title": "Érvénytelen vagy lejárt link",
+    "nearby_already_body": "Már nem küldünk neked e-mailt a közeledben csatlakozó új emberekről.",
+    "nearby_confirm_body": "Nem fogsz e-mailt kapni a közeledben csatlakozó új emberekről. A többi értesítő e-mailt ez nem érinti.",
+    "nearby_confirm_title": "Leiratkozol a közeledben csatlakozó új emberekről szóló e-mailekről?",
+    "nearby_done_body": "Mostantól nem küldünk neked e-mailt a közeledben csatlakozó új emberekről. A többi értesítő e-mailt ez nem érinti."
+  },
+  "userContent": {
+    "actions": {
+      "clipboard_unsupported": "A böngésződ nem támogatja a vágólapra másolást",
+      "contact": "Üzenet küldése",
+      "copied": "Vágólapra másolva",
+      "copy": "Szöveg másolása",
+      "share": "Megosztás"
+    },
+    "image_button": {
+      "label": "Képek",
+      "modal_title": "Képek kezelése",
+      "thumb_edit_aria": "Kép szerkesztése"
+    }
+  }
+}

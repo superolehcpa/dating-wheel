@@ -1,0 +1,513 @@
+import fs from 'fs'
+import path from 'path'
+
+import { canonicalizeEmail } from '@/lib/email'
+import { prisma } from '@/lib/prisma'
+import { hashPassword, comparePassword } from '@/utils/hash'
+import { defaultEmailPreferencesCreate } from './emailPreference.service'
+import { getMediaRoot, MEDIA_SUBDIR } from '@/lib/media'
+import { Prisma, UserRole } from '@prisma/client'
+import type { User } from '@zod/generated'
+import { AuthErrorCodes, ValidateLoginTokenResponse } from '@zod/user/auth.dto'
+import type { AccountDeletionFeedbackPayload, RegisterUserPayload } from '@zod/user/user.dto'
+import type { UserIdentifier } from '@zod/user/user.dto'
+import { customAlphabet } from 'nanoid'
+import { nolookalikesSafe } from 'nanoid-dictionary'
+
+// Long enough for a link opened later, from another app's browser (e.g. a
+// sign-up started in a social app's in-app browser, finished from the mail app).
+const LOGIN_TOKEN_TTL_MS = 1000 * 60 * 120 // 120 minutes
+
+export class UserService {
+  private static instance: UserService
+
+  private constructor() {
+    // Private constructor to prevent direct instantiation
+  }
+
+  public static getInstance(): UserService {
+    if (!UserService.instance) {
+      UserService.instance = new UserService()
+    }
+    return UserService.instance
+  }
+
+  async validateLoginToken(token: string): Promise<ValidateLoginTokenResponse> {
+    const user = await prisma.user.findUnique({
+      where: {
+        loginToken: token,
+      },
+    })
+    if (!user) {
+      return { code: 'AUTH_INVALID_TOKEN', message: 'Invalid token', success: false }
+    }
+
+    if (user.loginTokenExp && user.loginTokenExp < new Date()) {
+      return { code: 'AUTH_EXPIRED_TOKEN', message: 'Token has expired', success: false }
+    }
+
+    const isNewUser = user.isRegistrationConfirmed === false
+
+    // Update the user's email confirmation status
+    const userUpdated = await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        isRegistrationConfirmed: true,
+        loginToken: null, // Clear the reset token
+        loginTokenExp: null, // Clear the expiration
+        lastLoginAt: new Date(), // Update the last login date
+      },
+    })
+
+    return { user: userUpdated, isNewUser, success: true }
+  }
+
+  /**
+   * Issues the login token emailed in a magic link. A user who asks again while
+   * their token is still valid gets the same token (with a fresh expiry), so
+   * every magic link they were sent keeps working instead of only the newest.
+   */
+  async setLoginToken(
+    authId: UserIdentifier,
+    language: string,
+    originDomain: string
+  ): Promise<{
+    user: User
+    isNewUser: boolean
+    token: string
+  }> {
+    const email = canonicalizeEmail(authId.email)
+    const userExists = await prisma.user.findUnique({ where: { email } })
+
+    if (userExists) {
+      const isNewUser = userExists.isRegistrationConfirmed === false
+      const token = await this.issueLoginToken(userExists.id, LOGIN_TOKEN_TTL_MS)
+      return { user: userExists, isNewUser, token }
+    }
+
+    const otp = this.generateLoginToken()
+    const user = await prisma.user.create({
+      data: {
+        email,
+        loginToken: otp,
+        loginTokenExp: new Date(Date.now() + LOGIN_TOKEN_TTL_MS),
+        language,
+        originDomain,
+        emailPreferences: defaultEmailPreferencesCreate(),
+      },
+    })
+
+    return { user, isNewUser: true, token: otp }
+  }
+
+  private buildClientProfileDefaults(input: {
+    publicName: string
+    gender: 'male' | 'female' | 'other'
+    age: number
+    language: string
+  }) {
+    const birthday = new Date(Date.UTC(new Date().getUTCFullYear() - input.age, 5, 15))
+    const pronouns: 'he_him' | 'she_her' | 'they_them' =
+      input.gender === 'female' ? 'she_her' : input.gender === 'male' ? 'he_him' : 'they_them'
+    return {
+      publicName: input.publicName,
+      profileKind: 'client' as const,
+      gender: input.gender,
+      pronouns,
+      birthday,
+      isOnboarded: true,
+      isActive: true,
+      isSocialActive: true,
+      isDatingActive: true,
+      isVerified: false,
+      accountSource: 'direct',
+      languages: [input.language],
+    }
+  }
+
+  private async upsertReadyClientProfile(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    input: {
+      publicName: string
+      gender: 'male' | 'female' | 'other'
+      age: number
+      language: string
+      startingCredits?: number
+    }
+  ) {
+    const data = this.buildClientProfileDefaults(input)
+    const credits = input.startingCredits ?? 20
+    const profile = await tx.profile.upsert({
+      where: { userId },
+      update: {
+        ...data,
+      },
+      create: {
+        userId,
+        ...data,
+        credits,
+      },
+    })
+    await tx.profileActivitySummary.upsert({
+      where: { profileId: profile.id },
+      create: {
+        profileId: profile.id,
+        lastSeenAt: new Date(),
+        activeDays28: 1,
+        sessions28: 1,
+      },
+      update: {
+        lastSeenAt: new Date(),
+      },
+    })
+    return profile
+  }
+
+  async registerWithPassword(
+    input: Omit<RegisterUserPayload, 'language'> & { language: string; originDomain: string }
+  ): Promise<
+    | { success: true; user: User }
+    | { success: false; code: 'AUTH_EMAIL_TAKEN'; message: string }
+  > {
+    const email = canonicalizeEmail(input.email)
+    const existing = await prisma.user.findUnique({
+      where: { email },
+      include: { profile: { select: { id: true, isOnboarded: true } } },
+    })
+
+    const hasCompletedAccount =
+      existing &&
+      (existing.passwordHash !== null ||
+        (existing.isRegistrationConfirmed && Boolean(existing.profile?.isOnboarded)))
+    if (hasCompletedAccount) {
+      return {
+        success: false,
+        code: AuthErrorCodes.EMAIL_TAKEN,
+        message: 'An account with this email already exists. Please sign in.',
+      }
+    }
+
+    const passwordHash = await hashPassword(input.password)
+    const user = await prisma.$transaction(async (tx) => {
+      const savedUser = existing
+        ? await tx.user.update({
+            where: { id: existing.id },
+            data: {
+              passwordHash,
+              isRegistrationConfirmed: true,
+              loginToken: null,
+              loginTokenExp: null,
+              isActive: true,
+              isBlocked: false,
+              isAgency: false,
+              roles: ['user', 'user_dating'],
+              language: input.language,
+              originDomain: input.originDomain,
+              lastLoginAt: new Date(),
+            },
+          })
+        : await tx.user.create({
+            data: {
+              email,
+              passwordHash,
+              isRegistrationConfirmed: true,
+              roles: ['user', 'user_dating'],
+              isAgency: false,
+              language: input.language,
+              originDomain: input.originDomain,
+              lastLoginAt: new Date(),
+              emailPreferences: defaultEmailPreferencesCreate(),
+            },
+          })
+
+      await this.upsertReadyClientProfile(tx, savedUser.id, {
+        publicName: input.publicName,
+        gender: input.gender,
+        age: input.age,
+        language: input.language,
+        startingCredits: 20,
+      })
+
+      return savedUser
+    })
+
+    return { success: true, user }
+  }
+
+  async loginWithPassword(input: {
+    email: string
+    password: string
+    allowBootstrapWithoutPassword?: boolean
+  }): Promise<
+    | { success: true; user: User }
+    | {
+        success: false
+        code: 'AUTH_INVALID_CREDENTIALS' | 'AUTH_ACCOUNT_DISABLED' | 'AUTH_INVALID_INPUT'
+        message: string
+      }
+  > {
+    const email = canonicalizeEmail(input.email)
+    const existing = await prisma.user.findUnique({
+      where: { email },
+      include: { profile: { select: { id: true, isOnboarded: true, publicName: true } } },
+    })
+
+    if (!existing) {
+      return {
+        success: false,
+        code: AuthErrorCodes.INVALID_CREDENTIALS,
+        message: 'Invalid email or password.',
+      }
+    }
+
+    if (existing.isBlocked || !existing.isActive) {
+      return {
+        success: false,
+        code: AuthErrorCodes.ACCOUNT_DISABLED,
+        message: 'This account has been disabled.',
+      }
+    }
+
+    let bootstrapPasswordHash: string | undefined
+    if (existing.passwordHash) {
+      const matches = await comparePassword(input.password, existing.passwordHash)
+      if (!matches) {
+        return {
+          success: false,
+          code: AuthErrorCodes.INVALID_CREDENTIALS,
+          message: 'Invalid email or password.',
+        }
+      }
+    } else {
+      if (!input.allowBootstrapWithoutPassword) {
+        return {
+          success: false,
+          code: AuthErrorCodes.INVALID_CREDENTIALS,
+          message: 'This account has no password set yet. Sign in via email link.',
+        }
+      }
+      if (input.password.length < 4) {
+        return {
+          success: false,
+          code: AuthErrorCodes.INVALID_INPUT,
+          message: 'Password must be at least 4 characters.',
+        }
+      }
+      bootstrapPasswordHash = await hashPassword(input.password)
+    }
+
+    const user = await prisma.$transaction(async (tx) => {
+      const updatedUser = await tx.user.update({
+        where: { id: existing.id },
+        data: {
+          ...(bootstrapPasswordHash ? { passwordHash: bootstrapPasswordHash } : {}),
+          isRegistrationConfirmed: true,
+          loginToken: null,
+          loginTokenExp: null,
+          lastLoginAt: new Date(),
+        },
+      })
+
+      if (!existing.profile || !existing.profile.isOnboarded) {
+        const fallbackName =
+          existing.profile?.publicName?.trim() || email.split('@')[0] || 'Member'
+        await this.upsertReadyClientProfile(tx, updatedUser.id, {
+          publicName: fallbackName,
+          gender: 'male',
+          age: 25,
+          language: updatedUser.language || 'en',
+          startingCredits: 20,
+        })
+      } else {
+        await tx.profileActivitySummary.upsert({
+          where: { profileId: existing.profile.id },
+          create: {
+            profileId: existing.profile.id,
+            lastSeenAt: new Date(),
+            activeDays28: 1,
+            sessions28: 1,
+          },
+          update: { lastSeenAt: new Date() },
+        })
+      }
+
+      return updatedUser
+    })
+
+    return { success: true, user }
+  }
+
+  /**
+   * Login token for an existing user, valid for at least `ttlMs`. A still-valid
+   * token is reused and never shortened, so a long-lived link already emailed
+   * (e.g. in a digest) survives a later, shorter magic-link request.
+   *
+   * Reads the user's current token itself: a caller's copy of the row can be
+   * stale (a digest run loads every recipient up front), and acting on it would
+   * revive a token spent since or overwrite one emailed since.
+   */
+  async issueLoginToken(userId: string, ttlMs: number): Promise<string> {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { loginToken: true, loginTokenExp: true },
+    })
+    const now = Date.now()
+    const current =
+      user?.loginToken && user.loginTokenExp && user.loginTokenExp.getTime() > now
+        ? { token: user.loginToken, exp: user.loginTokenExp.getTime() }
+        : null
+    const token = current?.token ?? this.generateLoginToken()
+    // Skip issuing a new login token for blocked or deactivated users. updateMany
+    // (vs update) treats a no-match filter as a no-op instead of throwing P2025.
+    await prisma.user.updateMany({
+      where: { id: userId, isBlocked: false, isActive: true },
+      data: {
+        loginToken: token,
+        loginTokenExp: new Date(Math.max(now + ttlMs, current?.exp ?? 0)),
+      },
+    })
+    return token
+  }
+
+  async getUserById(userId: string): Promise<User | null> {
+    return prisma.user.findUnique({ where: { id: userId } })
+  }
+
+  addRole(user: User, role: UserRole): User {
+    if (!user.roles.includes(role)) {
+      user.roles.push(role)
+    }
+    return user
+  }
+
+  removeRole(user: User, role: UserRole): User {
+    const index = user.roles.indexOf(role)
+    if (index !== -1) {
+      user.roles.splice(index, 1)
+    }
+    return user
+  }
+
+  async updateUser(tx: Prisma.TransactionClient, user: User): Promise<User | null> {
+    const { id, ...dataToUpdate } = user
+    const updated = await tx.user.update({
+      where: { id },
+      data: dataToUpdate,
+    })
+
+    return updated
+  }
+
+  async update(user: User): Promise<User | null> {
+    const { id, ...dataToUpdate } = user
+    const updated = await prisma.user.update({
+      where: { id },
+      data: dataToUpdate,
+    })
+
+    return updated
+  }
+
+  async findByAuthId(authId: string): Promise<User | null> {
+    return prisma.user.findUnique({ where: { email: canonicalizeEmail(authId) } })
+  }
+
+  generateLoginToken() {
+    return customAlphabet(nolookalikesSafe, 6)()
+  }
+
+  async deleteAccount(userId: string): Promise<void> {
+    const deletedProfileId = await prisma.$transaction(async (tx) => {
+      const profile = await tx.profile.findUnique({
+        where: { userId },
+        select: { id: true },
+      })
+
+      if (profile) {
+        const profileId = profile.id
+
+        // Delete RESTRICT FK records that won't cascade automatically
+        await tx.likedProfile.deleteMany({
+          where: { OR: [{ fromId: profileId }, { toId: profileId }] },
+        })
+        await tx.hiddenProfile.deleteMany({
+          where: { OR: [{ fromId: profileId }, { toId: profileId }] },
+        })
+
+        // Archive every conversation this profile is part of so it is hidden from
+        // the surviving partner's inbox. Match on the pair fields, not participant
+        // rows: PENDING conversations only have the sender's participant row.
+        // The rows survive (profileAId/profileBId/initiatorProfileId become NULL via
+        // SetNull) so the partner's ConversationParticipant is preserved and
+        // markConversationRead no longer produces a P2025 error.
+        await tx.conversation.updateMany({
+          where: { OR: [{ profileAId: profileId }, { profileBId: profileId }] },
+          data: { status: 'ARCHIVED' },
+        })
+
+        // Delete Profile — cascades: LocalizedProfileField, Image/ProfileImage,
+        // ConversationParticipant (profileId FK), Message (senderId FK).
+        // profileAId/profileBId/initiatorProfileId on Conversation are set to NULL (SetNull).
+        await tx.profile.delete({ where: { id: profileId } })
+      }
+
+      // Delete User — cascades: ConnectionRequest, PushSubscription
+      await tx.user.delete({ where: { id: userId } })
+      return profile?.id ?? null
+    })
+
+    if (!deletedProfileId) return
+
+    // Delete the profile's media from disk (outside transaction — best-effort cleanup).
+    // Image and voice-attachment rows cascade with the Profile; their files live
+    // under images/<profileId> and voice/<profileId>.
+    for (const subdir of [MEDIA_SUBDIR.IMAGES, MEDIA_SUBDIR.VOICE]) {
+      try {
+        await fs.promises.rm(path.join(getMediaRoot(), subdir, deletedProfileId), {
+          recursive: true,
+          force: true,
+        })
+      } catch {
+        // Ignore — directory may not exist
+      }
+    }
+  }
+
+  /**
+   * First step of account closure: mark the user inactive, void any pending
+   * login token and bump tokenVersion so refreshes fail, so the account can no
+   * longer sign in even if the subsequent hard delete fails.
+   */
+  async deactivate(userId: string): Promise<void> {
+    await prisma.user.update({
+      where: { id: userId },
+      data: {
+        isActive: false,
+        loginToken: null,
+        loginTokenExp: null,
+        tokenVersion: { increment: 1 },
+      },
+    })
+  }
+
+  async saveAccountDeletionFeedback(feedback: AccountDeletionFeedbackPayload): Promise<string> {
+    const { id } = await prisma.accountDeletionFeedback.create({
+      data: feedback,
+      select: { id: true },
+    })
+    return id
+  }
+
+  /**
+   * Adds a comment to an answer that has none. Returns false when there is no
+   * such answer, so an existing comment can never be overwritten.
+   */
+  async addAccountDeletionFeedbackComment(id: string, comment: string): Promise<boolean> {
+    const { count } = await prisma.accountDeletionFeedback.updateMany({
+      where: { id, comment: null },
+      data: { comment },
+    })
+    return count > 0
+  }
+}

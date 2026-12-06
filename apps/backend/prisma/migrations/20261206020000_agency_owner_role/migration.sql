@@ -1,0 +1,8 @@
+ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "isAgency" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "agencyTitle" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "Profile" ADD COLUMN IF NOT EXISTS "agencyOwnerId" TEXT;
+CREATE INDEX IF NOT EXISTS "Profile_agencyOwnerId_idx" ON "Profile"("agencyOwnerId");
+ALTER TABLE "Profile"
+  ADD CONSTRAINT "Profile_agencyOwnerId_fkey"
+  FOREIGN KEY ("agencyOwnerId") REFERENCES "User"("id")
+  ON DELETE SET NULL ON UPDATE CASCADE;

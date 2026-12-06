@@ -1,0 +1,408 @@
+/* OpenCupid Admin - Единый стиль (Системный Blue & Warm Canvas) */
+
+/* Mobile top bar */
+.topbar {
+  height: 56px;
+  background: linear-gradient(95deg, #0d2142 0%, #15325c 100%);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(13, 33, 66, 0.15);
+}
+
+.sidebar-toggle {
+  background: none;
+  border: none;
+  color: #fff;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.sidebar-toggle:hover {
+  transform: scale(1.1);
+}
+
+/* Sidebar (BOffcanvas) */
+.sidebar {
+  background: linear-gradient(180deg, #0d2142 0%, #1a3e6f 100%);
+  box-shadow: 2px 0 12px rgba(13, 33, 66, 0.2);
+}
+
+.sidebar.offcanvas-lg {
+  --bs-offcanvas-width: 260px;
+}
+
+/* Desktop: override Bootstrap responsive offcanvas resets to keep sidebar look */
+@media (min-width: 992px) {
+  .sidebar.offcanvas-lg {
+    width: 240px;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #0d2142 0%, #1a3e6f 100%) !important;
+    min-height: 100vh;
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .sidebar.offcanvas-lg .offcanvas-body {
+    flex-grow: 1 !important;
+    flex-direction: column;
+    padding: 1.25rem !important;
+  }
+}
+
+.admin-main-bg {
+  background:
+    radial-gradient(ellipse 800px 520px at 95% 0%, rgba(255, 107, 53, 0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 700px 520px at 10% 100%, rgba(31, 95, 214, 0.08) 0%, transparent 60%),
+    linear-gradient(150deg, #f8fafd 0%, #f9f4ee 55%, #fceef5 100%);
+  min-height: 100vh;
+}
+
+/* Единые карточки и контейнеры */
+.admin-card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(13, 33, 66, 0.08);
+  border: 1px solid rgba(13, 33, 66, 0.08);
+  transition: box-shadow 0.3s, transform 0.2s;
+}
+
+.admin-card:hover {
+  box-shadow: 0 6px 20px rgba(13, 33, 66, 0.12);
+  transform: translateY(-2px);
+}
+
+.admin-card .card-header {
+  background: linear-gradient(90deg, #f8fafd 0%, #fff 100%);
+  border-bottom: 1px solid rgba(13, 33, 66, 0.08);
+  border-radius: 12px 12px 0 0 !important;
+  padding: 1.25rem 1.5rem;
+}
+
+.admin-card .card-body {
+  padding: 1.5rem;
+}
+
+/* Единые кнопки */
+.btn-admin-primary {
+  background: linear-gradient(135deg, #ff6b35 0%, #ff8b5c 100%);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-weight: 600;
+  padding: 0.5rem 1.25rem;
+  transition: all 0.2s;
+  box-shadow: 0 2px 6px rgba(255, 107, 53, 0.3);
+}
+
+.btn-admin-primary:hover {
+  background: linear-gradient(135deg, #ff5a20 0%, #ff7a4b 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 107, 53, 0.4);
+}
+
+.btn-admin-secondary {
+  background: linear-gradient(135deg, #4a6fa5 0%, #6688c6 100%);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-weight: 600;
+  padding: 0.5rem 1.25rem;
+  transition: all 0.2s;
+}
+
+.btn-admin-secondary:hover {
+  background: linear-gradient(135deg, #3d5c8c 0%, #5578b8 100%);
+  transform: translateY(-1px);
+}
+
+/* Единые формы */
+.form-admin-control {
+  border-radius: 8px;
+  border: 1px solid rgba(13, 33, 66, 0.15);
+  padding: 0.625rem 0.875rem;
+  font-size: 0.95rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-admin-control:focus {
+  border-color: #4a6fa5;
+  box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.15);
+  outline: none;
+}
+
+/* Единые таблицы */
+.table-admin {
+  --bs-table-bg: transparent;
+  --bs-table-striped-bg: rgba(248, 250, 253, 0.5);
+  --bs-table-hover-bg: rgba(74, 111, 165, 0.06);
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table-admin th {
+  background: linear-gradient(90deg, #f8fafd 0%, #eef3fd 100%);
+  border-bottom: 2px solid rgba(13, 33, 66, 0.1);
+  font-weight: 600;
+  color: #0d2142;
+  padding: 0.875rem 1rem;
+  white-space: nowrap;
+}
+
+.table-admin td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid rgba(13, 33, 66, 0.06);
+  vertical-align: middle;
+}
+
+/* Быстрое добавление пользователей */
+.quick-add-user {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+}
+
+.quick-add-user h4 {
+  color: white;
+  margin-bottom: 1rem;
+}
+
+/* Статусные индикаторы */
+.status-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: inline-block;
+}
+
+.status-verified {
+  background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+  color: white;
+}
+
+.status-agency {
+  background: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%);
+  color: white;
+}
+
+.status-free {
+  background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+  color: white;
+}
+
+.status-inactive {
+  background: linear-gradient(135deg, #6b7280 0%, #9ca3af 100%);
+  color: white;
+}
+
+.sidebar .nav-link {
+  color: rgba(226, 236, 255, 0.78);
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.sidebar .nav-link:hover {
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.sidebar .nav-link.router-link-active {
+  color: #fff;
+  background: linear-gradient(135deg, #ff6b35 0%, #ff824d 100%);
+  font-weight: 600;
+}
+
+.kpi-card {
+  border: none;
+  border-radius: 0.5rem;
+}
+
+.kpi-card .card-body {
+  padding: 1.25rem;
+}
+
+.kpi-value {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.table-container {
+  background: #fff;
+  border-radius: 0.5rem;
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+/* Responsive tables: horizontal scroll on small screens */
+@media (max-width: 991.98px) {
+  .table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Utility: accent colour used by the members KPIs */
+.text-purple {
+  color: #8b5cf6 !important;
+}
+
+/* Row hover for the dense members table */
+.table-admin tbody tr:hover > * {
+  background-color: rgba(74, 111, 165, 0.06);
+}
+
+.table-admin tbody tr > * {
+  transition: background-color 0.15s ease;
+}
+
+
+/* ------------------------------------------------------------------
+   Единая тема для всех страниц админки.
+   Bootstrap грузится раньше этого файла, поэтому переопределения ниже
+   применяются ко всем разделам: карточки, кнопки, формы, таблицы,
+   модальные окна и бейджи выглядят одинаково.
+------------------------------------------------------------------ */
+:root {
+  --bs-primary: #ff6b35;
+  --bs-primary-rgb: 255, 107, 53;
+  --bs-link-color: #2f5c9e;
+  --bs-link-hover-color: #244a82;
+  --bs-border-radius: 0.625rem;
+  --bs-border-radius-sm: 0.5rem;
+  --bs-border-radius-lg: 0.875rem;
+  --bs-body-color: #1f2d3d;
+  --bs-body-bg: #f4f7fc;
+}
+
+body {
+  background: #f4f7fc;
+}
+
+/* Кнопки: основная — фирменный оранжевый, остальные — та же геометрия */
+.btn {
+  border-radius: 0.5rem;
+  font-weight: 500;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-primary {
+  --bs-btn-bg: #ff6b35;
+  --bs-btn-border-color: #ff6b35;
+  --bs-btn-hover-bg: #f05a22;
+  --bs-btn-hover-border-color: #f05a22;
+  --bs-btn-active-bg: #e04f18;
+  --bs-btn-active-border-color: #e04f18;
+  --bs-btn-disabled-bg: #ffb69a;
+  --bs-btn-disabled-border-color: #ffb69a;
+  --bs-btn-focus-shadow-rgb: 255, 107, 53;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: #e2561f;
+  --bs-btn-border-color: #ffb69a;
+  --bs-btn-hover-bg: #ff6b35;
+  --bs-btn-hover-border-color: #ff6b35;
+  --bs-btn-active-bg: #e04f18;
+  --bs-btn-active-border-color: #e04f18;
+  --bs-btn-focus-shadow-rgb: 255, 107, 53;
+}
+
+.btn-admin-primary {
+  background: linear-gradient(135deg, #ff6b35 0%, #ff8b5c 100%);
+}
+
+.btn-admin-secondary {
+  background: linear-gradient(135deg, #2f5c9e 0%, #4a7bc4 100%);
+}
+
+.btn-admin-secondary:hover {
+  background: linear-gradient(135deg, #26508c 0%, #3f6cb0 100%);
+  color: #fff;
+}
+
+/* Карточки во всех разделах */
+.card {
+  border: 1px solid rgba(13, 33, 66, 0.08);
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 12px rgba(13, 33, 66, 0.07);
+}
+
+.card-header {
+  background: linear-gradient(90deg, #f8fafd 0%, #ffffff 100%);
+  border-bottom: 1px solid rgba(13, 33, 66, 0.08);
+  font-weight: 600;
+}
+
+/* Поля ввода и выбора */
+.form-control,
+.form-select {
+  border-radius: 0.5rem;
+  border-color: rgba(13, 33, 66, 0.16);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #ff9a6d;
+  box-shadow: 0 0 0 0.2rem rgba(255, 107, 53, 0.18);
+}
+
+.form-label {
+  font-weight: 500;
+  color: #3c4a5c;
+}
+
+/* Таблицы: одинаковая шапка и аккуратные строки во всех разделах */
+.table > :not(caption) > * > * {
+  vertical-align: middle;
+}
+
+.table > thead > tr > th {
+  background: #f1f5fb;
+  color: #24344a;
+  font-weight: 600;
+  border-bottom: 1px solid rgba(13, 33, 66, 0.12);
+  white-space: nowrap;
+}
+
+.table-hover > tbody > tr:hover > * {
+  background-color: rgba(255, 107, 53, 0.05);
+}
+
+/* Модальные окна */
+.modal-content {
+  border: none;
+  border-radius: 0.875rem;
+  box-shadow: 0 18px 48px rgba(13, 33, 66, 0.28);
+}
+
+.modal-header,
+.modal-footer {
+  border-color: rgba(13, 33, 66, 0.08);
+}
+
+/* Бейджи и уведомления */
+.badge {
+  border-radius: 0.5rem;
+  font-weight: 600;
+}
+
+.alert {
+  border-radius: 0.75rem;
+}
+
+/* Заголовки страниц */
+.page-title,
+h2 {
+  letter-spacing: -0.01em;
+}
+
+.status-paid {
+  background: #eef2f8;
+  color: #4b5b70;
+}
+
+.status-badge[type='button'] {
+  cursor: pointer;
+}

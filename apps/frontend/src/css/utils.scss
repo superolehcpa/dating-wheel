@@ -1,0 +1,99 @@
+.tab-content-fixedheight > .tab-pane {
+  display: block;
+  /* undo "display: none;" */
+  visibility: hidden;
+}
+
+.tab-content-fixedheight {
+  display: flex;
+}
+
+.tab-content-fixedheight > .tab-pane {
+  display: flex;
+  /* undo "display: none;" */
+  visibility: hidden;
+  margin-right: -100%;
+  width: 100%;
+}
+
+.tab-content-fixedheight > .active {
+  visibility: visible;
+}
+
+.loading {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.pre-line {
+  white-space: pre-line;
+}
+
+.clickable {
+  cursor: pointer;
+  pointer-events: all;
+}
+
+.form-check-label {
+  &:hover {
+    cursor: pointer;
+  }
+
+  user-select: none;
+}
+
+fieldset:disabled {
+  opacity: 0.3;
+
+  .form-control {
+    background-color: inherit;
+  }
+}
+
+.modal-backdrop {
+  transition: opacity 0.1s ease-in-out;
+  backdrop-filter: blur(50px);
+}
+
+.user-select-none {
+  user-select: none;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.bg-theme {
+  background-color: var(--bs-body-bg);
+}
+
+.hide-scrollbar {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE 10+ */
+
+  overflow: scroll;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Edge */
+}
+
+// Bootstrap 5 ships `max-w-*` but not `min-w-*`. `min-width: 0` is the
+// canonical way to let a flex item shrink below its intrinsic min-content
+// width — without it, text/chip content keeps siblings from getting their
+// share of space.
+.min-w-0 {
+  min-width: 0 !important;
+}
+.min-w-25 {
+  min-width: 25% !important;
+}
+.min-w-50 {
+  min-width: 50% !important;
+}
+.min-w-75 {
+  min-width: 75% !important;
+}
+.min-w-100 {
+  min-width: 100% !important;
+}

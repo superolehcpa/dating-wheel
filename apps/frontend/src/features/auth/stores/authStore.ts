@@ -1,0 +1,297 @@
+import { defineStore } from 'pinia'
+import Cookies from 'universal-cookie'
+import { api, axios, safeApiCall } from '@/lib/api'
+import { bus } from '@/lib/bus'
+import { parseJwtPayload } from '@/lib/jwt'
+import type { UserRoleType } from '@zod/generated/inputTypeSchemas/UserRoleSchema'
+
+import { LoginUserSchema } from '@zod/user/user.dto'
+
+import type {
+  UserIdentifier,
+  SessionData,
+  LoginUser,
+  RegisterUserPayload,
+  PasswordLoginPayload,
+} from '@zod/user/user.dto'
+
+import type { ApiError, VerifyTokenResponse, SendMagicLinkResponse } from '@zod/apiResponse.dto'
+import { AuthErrorCodes } from '@zod/user/auth.dto'
+
+type SuccessResponse<T> = { success: true } & T
+
+type AuthStoreResponse<T> =
+  | SuccessResponse<T>
+  | (ApiError & { code: AuthErrorCodes; restart: 'otp' | 'userid' })
+
+import { SESSION_COOKIE, resolveSessionCookie } from '@shared/session'
+
+const cookies = new Cookies()
+
+/**
+ * Remove the currently-active cookie shape (host-only in dev, domain-scoped
+ * in prod).
+ */
+function removeSessionCookie() {
+  cookies.remove(
+    SESSION_COOKIE,
+    resolveSessionCookie(__APP_CONFIG__.NODE_ENV, __APP_CONFIG__.DOMAIN)
+  )
+}
+
+/**
+ * One-time migration for users upgrading from the old frontend that stored
+ * the JWT in localStorage. Sets the Bearer header on the axios instance so
+ * the backend's authenticate hook picks it up and sets the __session cookie.
+ * Cleans up localStorage after the first successful API response.
+ *
+ * TODO(2026-05-05): Retire together with the Bearer fallback in
+ * `apps/backend/src/plugins/session-auth.ts`. By that date every pre-cutover
+ * JWT (cutover: 2026-03-30, JWT TTL: 30d) has expired and this function can
+ * only return a dead token. Any remaining localStorage-only users get
+ * re-logged-in via magic link on next visit, which is what they'd have to
+ * do anyway.
+ */
+function migrateLegacyToken(): string | null {
+  const legacyToken = localStorage.getItem('token')
+  if (!legacyToken) return null
+
+  api.defaults.headers.common['Authorization'] = `Bearer ${legacyToken}`
+
+  // After the first successful response the cookie is set by the backend —
+  // remove the temporary header and clean up localStorage.
+  const ejectId = api.interceptors.response.use((res) => {
+    delete api.defaults.headers.common['Authorization']
+    localStorage.removeItem('token')
+    localStorage.removeItem('refreshToken')
+    api.interceptors.response.eject(ejectId)
+    return res
+  })
+
+  return legacyToken
+}
+
+export const useAuthStore = defineStore('auth', {
+  state: () => ({
+    session: null as SessionData | null,
+    userId: null as string | null,
+    email: null as string | null,
+    profileId: null as string | null,
+    isInitialized: false,
+    loginUser: null as LoginUser | null,
+  }),
+
+  getters: {
+    isLoggedIn: (state) => state.userId !== null,
+    getUserId: (state) => state.userId,
+    getEmail: (state) => state.email,
+  },
+
+  actions: {
+    setAuthState(token: string) {
+      // Parse user data from JWT payload (cookie is non-httpOnly so JWT is readable)
+      const payload = parseJwtPayload(token)
+      if (!payload) {
+        console.warn('Failed to parse JWT payload')
+        this.userId = null
+        return
+      }
+      this.userId = payload.userId
+      this.profileId = payload.profileId
+    },
+
+    initialize() {
+      // Restore state from cookie, or migrate from legacy localStorage
+      const token = cookies.get<string>(SESSION_COOKIE) ?? migrateLegacyToken()
+
+      if (token) {
+        if (!parseJwtPayload(token)) {
+          // Malformed JWT — clear it
+          removeSessionCookie()
+          this.isInitialized = true
+          return
+        }
+        // Even if the JWT is expired, keep it — the refresh interceptor in
+        // api.ts will attempt a silent refresh using the httpOnly __refresh cookie.
+        this.setAuthState(token)
+        if (this.userId) {
+          bus.emit('auth:login', { userId: this.userId })
+        }
+      }
+      this.isInitialized = true
+    },
+
+    completeSessionLogin(token: string) {
+      sessionStorage.removeItem('vd_manual_logout')
+      this.setAuthState(token)
+      if (this.userId) {
+        bus.emit('auth:login', { userId: this.userId })
+      }
+      this.loginUser = null
+      localStorage.removeItem('authId')
+    },
+
+    async executeTokenAuth(
+      path: string,
+      payload: unknown,
+      fallbackErrorMessage: string
+    ): Promise<AuthStoreResponse<{ status: string }>> {
+      try {
+        const res = await safeApiCall(() => api.post<VerifyTokenResponse>(path, payload))
+        if (res.data.success === true && res.data.token) {
+          this.completeSessionLogin(res.data.token)
+          return { success: true, status: '' }
+        }
+        return {
+          success: false,
+          code: 'AUTH_INTERNAL_ERROR',
+          message: fallbackErrorMessage,
+          restart: 'userid',
+        }
+      } catch (error: any) {
+        const message = axios.isAxiosError(error)
+          ? error.response?.data?.message || error.message
+          : 'Unexpected error'
+        return {
+          success: false,
+          code: error.response?.data?.code || 'AUTH_INTERNAL_ERROR',
+          message: message || fallbackErrorMessage,
+          restart: 'userid',
+        }
+      }
+    },
+
+    async registerWithPassword(
+      payload: RegisterUserPayload
+    ): Promise<AuthStoreResponse<{ status: string }>> {
+      return this.executeTokenAuth('/auth/register', payload, 'Registration failed')
+    },
+
+    async loginWithPassword(
+      payload: PasswordLoginPayload
+    ): Promise<AuthStoreResponse<{ status: string }>> {
+      return this.executeTokenAuth('/auth/login', payload, 'Sign in failed')
+    },
+
+    async verifyToken(token: string): Promise<AuthStoreResponse<{ status: string }>> {
+      if (!token) {
+        return {
+          success: false,
+          code: 'AUTH_INVALID_INPUT',
+          message: "Oops, that link in the message didn't work, try entering the code.",
+          restart: 'otp',
+        }
+      }
+      const res = await this.executeTokenAuth(
+        '/auth/verify-token',
+        { token },
+        'An internal error occurred during login'
+      )
+      if (!res.success && res.restart === 'userid' && res.code !== 'AUTH_INTERNAL_ERROR') {
+        return { ...res, restart: 'otp' }
+      }
+      return res
+    },
+
+    async quickDemoLogin(email = 'me@example.org'): Promise<boolean> {
+      try {
+        sessionStorage.removeItem('vd_manual_logout')
+        const res = await safeApiCall(() =>
+          api.post<VerifyTokenResponse>('/auth/dev/quick-login', { email })
+        )
+        if (res.data.success === true && res.data.token) {
+          this.completeSessionLogin(res.data.token)
+          return true
+        }
+        return false
+      } catch {
+        return false
+      }
+    },
+
+    async sendMagicLink(authId: UserIdentifier): Promise<
+      AuthStoreResponse<{
+        user: LoginUser
+      }>
+    > {
+      try {
+        const res = await safeApiCall(() =>
+          api.post<SendMagicLinkResponse>('/auth/send-magic-link', authId)
+        )
+        const params = LoginUserSchema.safeParse(res.data.user)
+        if (!params.success) {
+          console.error('Invalid user data received:', params.error)
+          return {
+            success: false,
+            code: 'AUTH_INTERNAL_ERROR',
+            message: 'Invalid user data received',
+            restart: 'userid',
+          }
+        }
+        const user = params.data
+        this.loginUser = user
+        localStorage.setItem('authId', authId.email)
+        return {
+          success: true,
+          user,
+        }
+      } catch (error: any) {
+        console.error('Sending magic link failed:', error)
+        return {
+          success: false,
+          code: error.response?.data?.code || 'AUTH_INTERNAL_ERROR',
+          message: error.message,
+          restart: 'userid',
+        }
+      }
+    },
+
+    hasRole(role: UserRoleType) {
+      // TODO implement me
+      return true
+    },
+
+    async logout() {
+      sessionStorage.setItem('vd_manual_logout', '1')
+      // Revoke the session server-side before clearing local state: the
+      // auth:logout listener removes the __session cookie, and the request
+      // needs it to identify the session to delete.
+      // Use bare axios (not the interceptor-equipped api instance) so a stale
+      // session cookie doesn't trigger the refresh interceptor, which would
+      // execute window.location.href='/auth' and cause a hard reload that races
+      // with the router.push() done by the caller.
+      if (this.userId) {
+        await axios
+          .post(`${api.defaults.baseURL}/auth/logout`, {}, { withCredentials: true })
+          .catch(() => {})
+      }
+      // Emit auth:logout — the bus listener below clears state synchronously.
+      bus.emit('auth:logout')
+    },
+  },
+})
+
+// Clear auth state on logout — runs for both explicit logout() and the
+// api.ts refresh-failure path which emits auth:logout directly.
+// Must complete before auth:logged-out is emitted so the router guard
+// sees isLoggedIn=false when it navigates to Login.
+bus.on('auth:logout', (event) => {
+  const store = useAuthStore()
+  // A request in flight when the session died can fail its refresh after the user
+  // is already logged out. That must not redirect them to Login again, away from
+  // wherever they were sent (e.g. the exit survey after closing their account).
+  if (!store.isLoggedIn) return
+  store.userId = null
+  store.email = null
+  store.loginUser = null
+  // Clear session cookie client-side so a failed server logout
+  // doesn't leave the user appearing logged in on next page load.
+  removeSessionCookie()
+  localStorage.removeItem('authId')
+  bus.emit('auth:logged-out', { expired: event?.expired === true })
+})
+
+bus.on('auth:token-refreshed', ({ token }) => {
+  const store = useAuthStore()
+  store.setAuthState(token)
+})

@@ -1,0 +1,113 @@
+@import '@/css/app-vars.scss';
+@import 'bootstrap/scss/functions';
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/mixins';
+
+html,
+body {
+  padding: 0;
+  margin: 0;
+  min-height: 100dvh;
+  height: auto;
+  width: 100%;
+}
+
+html {
+  overflow-x: clip;
+}
+
+body {
+  overflow-x: clip;
+  overflow-y: visible;
+  // --page-gradient is declared per colour mode in index.html, where it is
+  // needed before this stylesheet loads.
+  background-image: var(--page-gradient) !important;
+  background-attachment: fixed;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  height: auto;
+}
+
+nav.navbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  height: $navbar-height;
+
+  // mobile: bottom tab bar
+  bottom: 0;
+
+  // desktop: top navbar
+  @include media-breakpoint-up(sm) {
+    bottom: auto;
+    top: 0;
+  }
+}
+
+main {
+  flex-grow: 1;
+  min-height: 0; // prevents flex item overflow clipping (iOS)
+  position: relative;
+  overflow: visible;
+  width: 100%;
+}
+
+nav.navbar + main {
+  // mobile: offset for bottom navbar
+  padding-bottom: $navbar-height;
+
+  // desktop: offset for top navbar
+  @include media-breakpoint-up(sm) {
+    padding-bottom: 0;
+    padding-top: $navbar-height;
+  }
+}
+
+.container-content {
+  @include make-container();
+
+  @include media-breakpoint-up(sm) {
+    max-width: 540px;
+  }
+
+  @include media-breakpoint-up(md) {
+    max-width: 640px;
+  }
+
+  @include media-breakpoint-up(lg) {
+    max-width: 680px;
+  }
+
+  @include media-breakpoint-up(xl) {
+    max-width: 720px;
+  }
+}
+
+.offcanvas.owner-drawer {
+  width: 100vw;
+
+  @include media-breakpoint-up(md) {
+    width: 75vw;
+  }
+
+  @include media-breakpoint-up(lg) {
+    width: 40vw;
+  }
+}
+
+.offcanvas.detail-panel {
+  width: 100vw;
+
+  @include media-breakpoint-up(md) {
+    width: 75vw;
+  }
+
+  @include media-breakpoint-up(lg) {
+    width: 40vw;
+  }
+}

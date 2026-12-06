@@ -1,0 +1,88 @@
+{
+  "name": "opencupid",
+  "version": "0.17.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.31.1",
+    "@lingual/i18n-check": "^0.9.5",
+    "@tolgee/cli": "^2.21.0",
+    "@types/geojson": "7946.0.16",
+    "dotenv-expand": "catalog:",
+    "prettier": "catalog:",
+    "turbo": "2.9.10"
+  },
+  "scripts": {
+    "ci:test": "pnpm install && pnpm --filter backend prisma:generate && pnpm lint && pnpm type-check && pnpm --filter frontend exec pnpm build-only && pnpm --filter backend exec vitest run && pnpm --filter frontend exec vitest run && pnpm test:i18n",
+    "dev": "./scripts/dev-start.sh",
+    "dev:stop": "./scripts/dev-stop.sh",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "type-check": "turbo run type-check --concurrency 1",
+    "format": "turbo run format",
+    "gen-certs": "openssl req -x509 -nodes -days 365   -newkey rsa:2048   -keyout certs/localhost-key.pem   -out certs/localhost-cert.pem   -subj \"/C=US/ST=Dev/L=Local/O=Dev/CN=localhost\"",
+    "test": "turbo run test",
+    "test:watch": "turbo run test:watch",
+    "test:coverage": "turbo run test:coverage",
+    "test:i18n": "turbo run test:i18n",
+    "translate:icu": "npx json-autotranslate -i packages/shared/i18n/ --directory-structure ngx-translate -d --type key-based -m icu -s deepl-free -c ${DEEPL_API_KEY},less,1000",
+    "translate:i18next": "npx json-autotranslate -i packages/shared/i18n/api --directory-structure ngx-translate -d --type key-based -m i18next -s deepl-free -c ${DEEPL_API_KEY},less,1000",
+    "changeset": "changeset",
+    "changeset:version": "changeset version",
+    "changeset:status": "changeset status",
+    "tolgee:push": "set -a && . ./.env && tolgee push",
+    "tolgee:pull": "set -a && . ./.env && tolgee pull"
+  },
+  "dependencies": {
+    "@types/node": "catalog:",
+    "extendable-media-recorder": "^9.2.37",
+    "extendable-media-recorder-wav-encoder": "^7.0.137",
+    "rollup": "4.60.3",
+    "zod": "catalog:"
+  },
+  "pnpm": {
+    "overrides": {
+      "tsx": "4.21.0",
+      "vue": "catalog:",
+      "@vue/server-renderer": "catalog:",
+      "vite-plugin-vue-mcp": "0.3.2",
+      "vite-plugin-vue-mcp>@modelcontextprotocol/sdk": "1.32.2",
+      "@lingual/i18n-check>glob": "^14.0.2"
+    },
+    "peerDependencyRules": {
+      "allowedVersions": {
+        "smartcrop-sharp>sharp": "0.34"
+      }
+    },
+    "packageExtensions": {
+      "@tensorflow/tfjs": {
+        "dependencies": {
+          "long": "4.0.0"
+        }
+      }
+    },
+    "onlyBuiltDependencies": [
+      "@parcel/watcher",
+      "@prisma/client",
+      "@prisma/engines",
+      "bcrypt",
+      "canvas",
+      "core-js",
+      "esbuild",
+      "prisma",
+      "protobufjs",
+      "sharp",
+      "vue-demi"
+    ],
+    "patchedDependencies": {
+      "vite-plugin-vue-mcp@0.3.2": "patches/vite-plugin-vue-mcp@0.3.2.patch"
+    }
+  },
+  "packageManager": "pnpm@10.30.1"
+}

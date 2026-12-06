@@ -1,0 +1,620 @@
+{
+  "account_deleted": {
+    "comment_label": "Tell us more",
+    "comment_technical_issue": "What went wrong? We are grateful if you leave your feedback, so that we can improve.",
+    "message": "Your account has been deleted. Would you mind telling us why you decided to leave this community?",
+    "reason_bad_experience": "I had a bad experience here",
+    "reason_not_a_good_fit": "This community isn't a good fit for me",
+    "reason_other": "Other",
+    "reason_technical_issue": "Technical issue",
+    "submit_button": "Submit",
+    "submit_error": "Something went wrong. Please try again.",
+    "thank_you": "Thank you for your feedback!"
+  },
+  "auth": {
+    "auth_id_input_empty": "Please enter your email address.",
+    "auth_id_input_label": "Email",
+    "auth_id_input_placeholder": " ",
+    "auth_id_intro": "Enter your email address to register or login",
+    "captcha_error": "Something is up, try again?",
+    "captcha_input_label": "I am a human being",
+    "captcha_refresh": "Try again",
+    "captcha_success": "Of course!  Sorry for asking.",
+    "captcha_verify": "Let's check",
+    "captcha_verifying": "Hang on a sec...",
+    "login": "Continue",
+    "magic_link_prompt": "One quick question: are you a human being?",
+    "request_new_link": "Request new link",
+    "token_check_email": "We sent a login link to {email}. Click the link in the email to log in.",
+    "token_check_junk": "If you don't see the email, please check your junk folder.",
+    "token_check_messages": "Check your messages",
+    "token_different_device": "It seems the login was started on a different device. Please go back and enter your email again.",
+    "token_expired": "This link has expired. Please request a new one.",
+    "token_incorrect_email": "Incorrect email?",
+    "token_input_label": "Enter code",
+    "token_invalid": "You've already used this link. Request a new one.",
+    "token_invalid_feedback": "Code should be 6 digits",
+    "token_invalid_link": "Hmm that link in the email didn't look right. Please enter the code in the message.",
+    "token_unknown_error": "Something went wrong. Please try again later.",
+    "unknown_error": "An unexpected error occurred. Please try again later."
+  },
+  "authentication": {
+    "logout": "Logout"
+  },
+  "calls": {
+    "accept": "Accept",
+    "allow_calls_label": "Allow calls",
+    "call_button_title": "Start video call",
+    "calling": "Calling...",
+    "cancel_call": "Cancel",
+    "decline": "Decline",
+    "incoming_call_from": "Incoming call from {name}",
+    "open_to_calls_setting": "I'm open to video calls",
+    "section_title": "Calls"
+  },
+  "community": {
+    "actions": {
+      "cancel": "Nevermind",
+      "create": "Submit",
+      "save": "Save"
+    },
+    "labels": {
+      "contact_email": "Contact email",
+      "contact_url": "Website",
+      "content": "About this community",
+      "founded_since": "Since {year}",
+      "visibility": "Show this community",
+      "year_founded": "Founded in"
+    },
+    "messages": {
+      "error_load": "Failed to load community"
+    },
+    "placeholders": {
+      "contact_email": "hello@example.org",
+      "contact_url": "https://example.org",
+      "description": "Describe your community…",
+      "name": "Community name",
+      "year_unknown": "Don't know / not sure"
+    },
+    "share": {
+      "community_text": "{publicName} runs a community — check it out"
+    }
+  },
+  "emails": {
+    "fallback_hint": "If the button doesn't work, copy and paste this URL:",
+    "login_link": {
+      "callToActionLabel": "Login",
+      "contentBody": "Click the button below to log in.",
+      "footer": "If you didn't request this, you can ignore this email.",
+      "subject": "Your login link"
+    },
+    "nearby_digest": {
+      "callToActionLabel": "See who's new",
+      "contentBody": "Hey there, {count, plural, one {# new person has} other {# new people have}} joined {siteName} near you since your last visit. Take a look and say hello!",
+      "subject": "New people joined near you"
+    },
+    "new_like": {
+      "callToActionLabel": "Find out who",
+      "contentBody": "Hey there, someone smiled at you.",
+      "subject": "Someone smiled at you"
+    },
+    "new_match": {
+      "callToActionLabel": "Open matches",
+      "contentBody": "Hey there, you and {name} smiled at each other.",
+      "subject": "You smiled at each other!"
+    },
+    "new_message": {
+      "callToActionLabel": "Read message",
+      "contentBody": "Hey there, you have a new message from {sender}: {message}",
+      "subject": "You have a new message",
+      "voice_message": "Sent a voice message"
+    },
+    "onboarding_reminder": {
+      "callToActionLabel": "Complete my profile",
+      "contentBody": "Hey there, you started setting up your profile on {siteName} but haven't finished yet. Did you change your mind or had some trouble? If you need any help, feel free to reply to this email.",
+      "subject": "Forgot your profile?"
+    },
+    "unsubscribe_link": "Unsubscribe from these emails",
+    "unsubscribe_link_nearby_signups": "Stop emails about new people near you",
+    "welcome": {
+      "callToActionLabel": "Go connect with people",
+      "contentBody": "Hey there, welcome aboard!",
+      "subject": "Welcome!"
+    }
+  },
+  "events": {
+    "actions": {
+      "add_to_calendar": "Add to calendar",
+      "add_to_google_calendar": "Add to Google Calendar",
+      "attend": "I'm attending",
+      "attending": "Attending",
+      "cancel": "Nevermind",
+      "create": "Submit",
+      "download_ics": "Download .ics file",
+      "save": "Save event"
+    },
+    "labels": {
+      "content": "What's happening?",
+      "external_link": "Event link",
+      "starts_at": "When?",
+      "venue": "Where?",
+      "visibility": "Show this event"
+    },
+    "messages": {
+      "error_load": "Failed to load event"
+    },
+    "placeholders": {
+      "content": "Describe your event…",
+      "starts_at": "Pick a date and time",
+      "venue": "Venue or address (optional)"
+    },
+    "share": {
+      "event_text": "{publicName} is hosting an event — check it out"
+    }
+  },
+  "gender": {
+    "agender": "Agender",
+    "androgynous": "Androgynous",
+    "bigender": "Bigender",
+    "cis_man": "Cisgender man",
+    "cis_woman": "Cisgender woman",
+    "female": "Female",
+    "genderfluid": "Genderfluid",
+    "gender_nonconforming": "Gender non-conforming",
+    "genderqueer": "Genderqueer",
+    "hijra": "Hijra",
+    "intersex": "Intersex",
+    "male": "Male",
+    "non_binary": "Non-binary",
+    "other": "Other",
+    "pangender": "Pangender",
+    "transfeminine": "Transfeminine",
+    "trans_man": "Trans man",
+    "transmasculine": "Transmasculine",
+    "transsexual": "Transsexual",
+    "trans_woman": "Trans woman",
+    "two_spirit": "Two-spirit",
+    "unspecified": "I'd rather not say"
+  },
+  "haskids_label": {
+    "no": "No kids",
+    "unspecified": "I'd rather not say",
+    "yes": "Has kids"
+  },
+  "haskids": {
+    "no": "No",
+    "unspecified": "I'd rather not say",
+    "yes": "Yes"
+  },
+  "haskids_preference": {
+    "no": "No kids",
+    "unspecified": "Doesn't matter",
+    "yes": "Has kids"
+  },
+  "interactions": {
+    "anonymous_like_explanation": "They won't know who sent it until they smile back at you.",
+    "anonymous_toggle_anonymous": "Stay anonymous",
+    "anonymous_toggle_question": "Let them see who sent it?",
+    "anonymous_toggle_reveal": "Show my name",
+    "cancel_button": "Maybe later",
+    "its_a_match": "It's a match!",
+    "like_error": "Oops, this didn't work. Please try again.",
+    "like_them_back": "Smile back",
+    "name_smiled_at_you": "{name} smiled at you!",
+    "pass_button_title": "Pass",
+    "revealed_like_explanation": "They will see who sent it.",
+    "send_a_like": "Smile at them",
+    "send_a_message": "Send a message",
+    "send_them_a_message": "Send {name} a message",
+    "they_liked_you": "They smiled at you!",
+    "you_liked_them": "You smiled at them",
+    "you_messaged_them": "You messaged them",
+    "you_smiled_at": "You smiled at {name}",
+    "you_smiled_at_each_other": "You and {name} smiled at each other"
+  },
+  "map": {
+    "layer_control": {
+      "aria_label": "Map layers",
+      "communities": "Communities",
+      "events": "Events",
+      "people": "People",
+      "posts": "Posts"
+    }
+  },
+  "matches": {
+    "anonymous_like_hint": "They smiled at you anonymously, at least for now. You'll find out who when you smile back. You can bump into them on the map — if you see someone marked like this, your preferences match.",
+    "anonymous_like_hint_cta": "Discover the community",
+    "notifications": {
+      "you_have_likes": "{count, plural, one {Someone smiled at you} other {# people smiled at you}}"
+    },
+    "pass_confirm_dialog": {
+      "liked_button_no": "No, don't pass",
+      "liked_button_yes": "Yes, pass",
+      "matched_button_no": "No!",
+      "matched_button_yes": "Yes, unmatch",
+      "question_liked": "You already smiled at them. Are you sure you want to pass?",
+      "question_matched": "You smiled at each other. Do you REALLY want to unmatch?",
+      "title": "But wait..."
+    },
+    "received_likes": "{count, plural, =0 {No smiles yet.} one {You have # smile.} other {You have # smiles!}}",
+    "you_matched_with": "{name} smiled back!",
+    "you_received_like": "Someone smiled at you!"
+  },
+  "messaging": {
+    "already_sent_waiting": "You have already sent them a message. Once they answer, you can continue the conversation.",
+    "attach_image": "Attach image",
+    "block_member": "Block member",
+    "cancel_edit": "Cancel editing",
+    "conversation_load_failed": "The conversation could not be loaded. Please try again.",
+    "conversation_not_found": "This conversation does not exist.",
+    "edit_message": "Edit message",
+    "edit_no_longer_possible": "They replied in the meantime, so the message can no longer be edited. Your text is kept in the message box.",
+    "edited": "edited",
+    "editing_message": "Editing message",
+    "first_message_rule": "You are contacting {name} for the first time. For their privacy, you can only send one message first - after they reply, you can then send any number of messages.",
+    "hide": "Hide",
+    "hide_hint": "Hide this conversation",
+    "loading_older_messages": "Loading older messages…",
+    "message_input_placeholder": "Type your message here...",
+    "message_sent_success": "Message sent successfully!",
+    "my_conversations": "My conversations",
+    "my_turn": "My turn",
+    "new_messages": "New messages",
+    "no_messages_cta": "Find people",
+    "no_messages_placeholder": "Your conversations will take place here.",
+    "open_photo": "Open photo",
+    "page_title": "Messages",
+    "partner_interests": "{name}'s interests",
+    "partner_languages": "You can write them in:",
+    "save_edit_button": "Save",
+    "send_message_button": "Send",
+    "send_message_to_user": "Send a message to {name}",
+    "send_mode_click": "Click to send",
+    "send_mode_press_enter": "Press enter to send",
+    "their_turn": "Their turn",
+    "unhide": "Unhide",
+    "unhide_hint": "Unhide this conversation",
+    "unknown_sender": "Someone",
+    "voice": {
+      "confirm_cancel_button": "Nevermind",
+      "confirm_send_button": "Send",
+      "confirm_send_title": "Ok to send this?",
+      "discard": "Discard recording",
+      "errors": {
+        "mic_access_failed": "Couldn't access the microphone.",
+        "mic_not_found": "No microphone found. Check your audio input device.",
+        "not_supported": "Voice recording is not supported in this browser.",
+        "permission_denied": "Microphone access was denied. Allow it in your browser to record voice messages.",
+        "recording_failed": "Recording failed."
+      },
+      "start_recording": "Leave voice message",
+      "voice_message_notification": "sent you a voice message",
+      "voice_message_preview": "Voice message"
+    }
+  },
+  "myprofile": {
+    "prefs": {
+      "cancel": "Nevermind",
+      "save": "Update"
+    }
+  },
+  "nav": {
+    "inbox": "Inbox",
+    "profile": "Profile"
+  },
+  "onboarding": {
+    "age_subtitle": "I've been on this planet since",
+    "age_title": "I was born...",
+    "back_button": "Back",
+    "confirmation": {
+      "browse_button": "Meet people",
+      "match_preview_hint": "When you see people like this on the map, your preferences match. If you would like to approach them, smile at them.",
+      "title": "All set!"
+    },
+    "dating_intro_hint": "Leave this empty if you want to fill this in later.",
+    "dating_intro_placeholder": "Tell a bit about the kind of relationship you are looking for",
+    "dating_intro_title": "I would like to find:",
+    "dating_mode_step_hint_active": "In the next few steps, please reveal a few additional details about yourself, and your preferences on who you would like to meet.  Those details will be visible only to other people in dating mode who match your preferences.  ",
+    "dating_mode_step_hint_inactive": "You can turn this on or off later on your profile page.",
+    "dating_mode_step_title": "Would you also like to use dating mode?",
+    "dating_mode_switch": "Dating mode ON?",
+    "dating_preferences_title": "Who am I looking for?",
+    "gender_subtitle": "I identify as...",
+    "help": {
+      "button_hint": "Get help",
+      "close": "Close",
+      "contact": "You can also contact us at",
+      "error": "Something went wrong. Please try again.",
+      "prompt": "Got stuck here? Please tell us what went wrong.",
+      "send": "Send",
+      "sent": "Thanks, we got your message!"
+    },
+    "interests_hint": "Start typing to search for tags. You can add new tags if you don't find what you're looking for.",
+    "interests_popular_heading": "What other people here are into:",
+    "interests_title": "I'm into...",
+    "languages_subtitle": "Select the languages you speak to help others connect with you.",
+    "languages_title": "I speak...",
+    "location_hint": "Start typing your city or village, and select from the list.",
+    "location_title": "I'm from...",
+    "photos_missing_add": "Add a photo",
+    "photos_missing_continue": "Continue without a photo",
+    "photos_missing_warning": "Without a photo you will not be able to see others' photos.",
+    "photos_no_face_add": "Change photos",
+    "photos_no_face_continue": "Continue anyway",
+    "photos_no_face_warning": "We couldn't find a face in your first photo. Without a photo of your face in first place you will not be able to see others' photos. Add one and drag it to the front.",
+    "photos_title": "I look like...",
+    "relationship_title": "I am...",
+    "social_intro_hint": "Leave this empty if you want to fill this in later.",
+    "social_intro_placeholder": "Tell a bit about yourself",
+    "social_intro_subtitle": "Tell a bit about yourself to help others get to know you.",
+    "social_intro_title": "About me...",
+    "welcome_subtitle": "Please fill in some info about yourself. You can always change this later.",
+    "welcome_title": "Welcome to {siteName}!",
+    "wizard": {
+      "cancel": "Nevermind",
+      "continue": "Continue",
+      "dating_intro_text": "This is the first time you are using Dating Mode. Please fill in a few things you would like to share about yourself. Only people who are also looking for a partner, and whose preferences match yours, will see them. You can change them on your profile at any time.",
+      "dating_modal_title": "Create dating profile",
+      "finish": "Finish",
+      "next": "Next",
+      "previous": "Previous"
+    }
+  },
+  "posts": {
+    "actions": {
+      "cancel": "Nevermind",
+      "contact": "Contact poster",
+      "create": "Submit",
+      "create_advert_cta_title": "Post an advert",
+      "create_community_cta_title": "Create a community",
+      "create_cta_title": "Post something",
+      "create_event_cta_title": "Post an event",
+      "delete": "Delete",
+      "edit": "Edit Post",
+      "hide": "Hide (but don't delete)",
+      "save": "Save Post",
+      "show": "Show post"
+    },
+    "create_title": "Post something",
+    "edit_title": "Edit post",
+    "labels": {
+      "content": "Content",
+      "visibility": "Visible to others"
+    },
+    "messages": {
+      "confirm_delete": "Are you sure you want to delete this post?",
+      "error_load": "Failed to load posts",
+      "no_posts": "No posts found"
+    },
+    "placeholders": {
+      "content": "Share what you're offering or looking for"
+    },
+    "share": {
+      "post_text": "{publicName} posted something — take a look"
+    },
+    "types": {
+      "OFFER": "Offer",
+      "REQUEST": "Request"
+    }
+  },
+  "profiles": {
+    "dating_match": "Your dating preferences match",
+    "back_button_title": "Back",
+    "blocklist": {
+      "block_confirm_message": "You won't see them again.",
+      "confirmation_no": "Nevermind",
+      "confirmation_yes": "Yes, block them",
+      "dialog_message_1": "If this person is bothering you, you can block them. This will prevent them from sending you messages or interacting with your profile. They will also not be shown to you anywhere on this site, as if they never existed.",
+      "dialog_message_2": "They will not receive any notification that you have blocked them.",
+      "dialog_title": "Block {name}?"
+    },
+    "browse": {
+      "filters": {
+        "locate_button_title": "Set to my location",
+        "search_placeholder": "Search"
+      },
+      "grid": {
+        "add_tag": "+ tag",
+        "close": "Close grid",
+        "empty_hint": "Try changing filters",
+        "empty_title": "No one here yet",
+        "invite_friend": "Invite a friend",
+        "loading": "Loading nearby items",
+        "location_label": "Map area location",
+        "location_placeholder": "Search a town or village",
+        "open_button": "{count} nearby",
+        "open_button_empty": "List view",
+        "show_filters": "Show filters",
+        "show_on_map": "Show on map",
+        "since_clear": "Show everyone",
+        "since_empty_hint": "No new members in this area.",
+        "tags_label": "Filter by tags",
+        "title": "This map area",
+        "title_named": "{place} & around",
+        "types_label": "Content types"
+      },
+      "invite_button": "Invite",
+      "no_results_cta_title": "It's a bit lonely here. Invite a friend who lives near {city}?"
+    },
+    "forms": {
+      "age_range": "Age range",
+      "city_search_failed": "Due to a temporary error this isn't working right now, sorry. Please try again a little later!",
+      "city_search_no_match": "No matching place found. Try the nearest larger town.",
+      "city_search_placeholder": "Search locations",
+      "city_start_typing": "Start typing to search for your city",
+      "dating_mode": "Dating mode",
+      "dating_mode_toggle_hint": "To protect the privacy of other people (and yours) you can only change this setting once a day.",
+      "dating_mode_view": "Dating mode view",
+      "dating_mode_view_hint_active": "This is what other people with whom your preferences mutually match will see.",
+      "dating_profile_tab": "My profile",
+      "edit_button_hint": "Edit your info",
+      "edit_titles": {
+        "gender_identity": "Gender",
+        "hasKids": "Kids",
+        "introDatingLocalized": "Who I'd like to meet",
+        "introSocialLocalized": "About me",
+        "languages": "Languages",
+        "location": "Location",
+        "profileImages": "Photos",
+        "pronouns": "Pronouns",
+        "publicName": "Name",
+        "relationshipStatus": "Relationship status",
+        "tags": "Interests"
+      },
+      "fewer_options": "Fewer options",
+      "intro_placeholder": "Tell a bit about yourself",
+      "introtext_multilang_hint": "You can write your intro text in multiple languages. Other people will see the version in their preferred language, or the default if their language isn't available.",
+      "intro_who_placeholder": "Who would you like to meet?",
+      "kids_label": "Kids?",
+      "kids_preference_label": "Their kids?",
+      "more_options": "More options",
+      "my_dating_profile": "My dating profile",
+      "my_preferences": "My preferences",
+      "name_first_name_only": "Just your first name please",
+      "name_label": "My first name is...",
+      "preview_language": "Preview language",
+      "preview_profile": "Preview my profile",
+      "preview_profile_hint": "How other people see me",
+      "pronouns_label": "They refer to me as...",
+      "relationship_label": "I am...",
+      "save_changes_hint": "Done editing",
+      "tab_posts": "My posts",
+      "tab_profile": "Profile",
+      "tag_add_placeholder": "Add this as new tag",
+      "tag_no_results": "Can't find anything similar.",
+      "tag_search_placeholder": "Search interests...",
+      "tags_placeholder": "Interests"
+    },
+    "gender_edit_label": "gender",
+    "image_editor": {
+      "delete_button_title": "Remove photo",
+      "restricted_title": "Hidden photo. Only people who are dating and whose preferences mutually match yours can see it.",
+      "restricted_title_inactive": "Hidden photo. Nobody can see it while dating mode is off."
+    },
+    "image_upload": {
+      "add_from_phone": "Add a photo from your phone",
+      "errors": {
+        "unknown": "Something went wrong. Please try again."
+      },
+      "looks_good": "Looks good!",
+      "nevermind": "Nevermind",
+      "restrict_hint": "Nobody else will see the photo. Tick this if you would like to show a bit more about yourself to others who you are compatible with.",
+      "restrict_label": "Show this picture only to people who are dating and our preferences mutually match",
+      "take_photo": "Or take a photo with your camera",
+      "title": "Add a photo",
+      "try_another": "Choose a different photo"
+    },
+    "more_options_button_title": "More options",
+    "photo_hidden_no_face": "You're not seeing this photo because your profile has no photo showing your face.",
+    "profile_not_found": "Profile not found",
+    "pronouns_edit_label": "pronouns"
+  },
+  "pronouns": {
+    "he_him": "He/him",
+    "she_her": "She/her",
+    "they_them": "They/them",
+    "unspecified": "they wish"
+  },
+  "relationship": {
+    "divorced": "Divorced",
+    "in_relationship": "In a relationship",
+    "married": "Married",
+    "other": "Other (it's complicated)",
+    "single": "Single",
+    "unspecified": "I'd rather not say",
+    "widowed": "Widowed"
+  },
+  "settings": {
+    "calls_opt_in_hint": "You can disable this on a per-member basis as well. Uncheck this if you're not interested in using this at all.",
+    "close_account_button": "Close account",
+    "close_account_confirm_label": "Type your email address to confirm:",
+    "close_account_dialog_message": "This will permanently delete your account and all of your data. This action cannot be undone.",
+    "close_account_dialog_title": "Close account",
+    "close_account_ok_button": "Delete my account",
+    "color_mode_dark": "Switch to dark mode",
+    "color_mode_light": "Switch to light mode",
+    "email_notifications_opt_in": "Email",
+    "newsletter_opt_in": "Email newsletter",
+    "newsletter_opt_in_hint": "Community updates, new features, that kind of stuff. You can unsubscribe any time.",
+    "notifications_label": "Notifications",
+    "notifications_opt_in": "When someone messages me, smiles at me, or matches with me...",
+    "push_notify_messages": "Popup and mobile notification",
+    "reminders_opt_in": "Reminder emails",
+    "reminders_opt_in_hint": "When new people join near you, or a match is waiting for you. You can turn these off any time.",
+    "title": "Settings"
+  },
+  "uicomponents": {
+    "back_button_title": "Go back",
+    "connection_error": {
+      "description": "Apologies for the interruption.  The Machine Elves need a few seconds to sort things out, we'll be back in a bit.",
+      "title": "It's not you, it's us."
+    },
+    "dialog_cancel_button": "Nevermind",
+    "edit_button_title": "Edit",
+    "error": {
+      "rate_limit": "Slow down partner.",
+      "title": "We've hit a snag here."
+    },
+    "install_banner": {
+      "install": "Install",
+      "message": "Install this app on your device."
+    },
+    "just_now": "just now",
+    "loading": {
+      "loading": "Loading..."
+    },
+    "network_offline": {
+      "description": "We can't reach the internet from your device. Check your connection, we'll pick up where you left off as soon as it's back.",
+      "title": "You seem to be offline."
+    },
+    "share_dialog": {
+      "button_copied": "Copied",
+      "button_copy": "Copy",
+      "share_text": "{publicName} invited you to join {siteName}",
+      "share_title": "Check out {siteName}"
+    },
+    "submitbutton": {
+      "working": "Working..."
+    },
+    "update_banner": {
+      "message": "An update is available.",
+      "reload": "Reload"
+    },
+    "visibility_toggle": {
+      "hide": "Hide (but don't delete)",
+      "show": "Show"
+    }
+  },
+  "unsubscribe": {
+    "all_already_body": "You're not subscribed to any of our emails.",
+    "all_button": "Unsubscribe from all emails",
+    "all_done_body": "You won't receive any more emails from us, except sign-in links you request.",
+    "already_body": "You no longer receive notification emails from us.",
+    "already_title": "You're already unsubscribed",
+    "confirm_body": "You won't receive any more notification emails. You can still log in and update your preferences at any time.",
+    "confirm_button": "Unsubscribe",
+    "confirm_title": "Unsubscribe from email notifications?",
+    "done_body": "You won't receive further notification emails from us.",
+    "done_title": "You've been unsubscribed",
+    "error_body": "This unsubscribe link is invalid or has expired. Please log in to manage your email preferences.",
+    "error_title": "Link invalid or expired",
+    "nearby_already_body": "You no longer receive emails about new people near you.",
+    "nearby_confirm_body": "You won't receive emails about new people joining near you. Other notification emails are not affected.",
+    "nearby_confirm_title": "Stop emails about new people near you?",
+    "nearby_done_body": "You won't receive emails about new people joining near you. Other notification emails are not affected."
+  },
+  "userContent": {
+    "actions": {
+      "clipboard_unsupported": "Your browser does not support copying to the clipboard",
+      "contact": "Send a message",
+      "copied": "Copied to clipboard",
+      "copy": "Copy text",
+      "share": "Share"
+    },
+    "image_button": {
+      "label": "Images",
+      "modal_title": "Manage images",
+      "thumb_edit_aria": "Edit image"
+    }
+  }
+}

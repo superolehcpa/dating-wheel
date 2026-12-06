@@ -1,0 +1,124 @@
+<!doctype html>
+<html
+  lang=""
+  translate="no"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, interactive-widget=resizes-visual"
+    />
+    <meta
+      name="google"
+      content="notranslate"
+    />
+    <title>${SITE_NAME}</title>
+
+    <link
+      rel="icon"
+      type="image/png"
+      href="/assets/favicon-96x96.png"
+      sizes="96x96"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/assets/favicon.svg"
+    />
+    <link
+      rel="shortcut icon"
+      href="/assets/favicon.ico"
+    />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="/assets/apple-touch-icon.png"
+    />
+    <meta
+      name="apple-mobile-web-app-title"
+      content="${SITE_NAME}"
+    />
+    <link
+      rel="manifest"
+      href="/assets/site.webmanifest"
+    />
+    <meta
+      name="theme-color"
+      content="#325d88"
+    />
+    <!--
+      Page backdrop, inlined so the splash is painted in the right colour mode
+      before the app stylesheet arrives. color-mode.js sets data-bs-theme
+      ahead of first paint; it is an external file because script-src only
+      admits one hashed inline script (the bouncer below).
+    -->
+    <style>
+      html {
+        --page-gradient: linear-gradient(148deg, #e8f0ff 0%, #fff2e8 52%, #fdecf3 100%);
+      }
+      html[data-bs-theme='dark'] {
+        --page-gradient: linear-gradient(148deg, #0b1f4d 0%, #15325c 50%, #2a1b2e 100%);
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        background: var(--page-gradient) fixed;
+      }
+    </style>
+    <script src="/color-mode.js"></script>
+  </head>
+
+  <body>
+    <div
+      id="splash"
+      style="
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+      "
+    >
+      <img
+        src="/assets/logo.png"
+        alt=""
+        style="width: 25%; max-width: 200px; opacity: 0.8"
+      />
+    </div>
+    <div
+      id="app"
+      class="d-flex flex-column h-100"
+      style="height: 100dvh"
+    ></div>
+    <script src="/config.js"></script>
+    <!--
+      WARNING: this inline script's body is pinned by a sha256 hash in
+      apps/frontend/security-headers.conf.tmpl (script-src). Any edit
+      here — including whitespace — changes the hash and silently
+      breaks the bouncer under CSP. Recompute the hash and update the
+      header file when editing.
+    -->
+    <script>
+      ;(function () {
+        var m = document.cookie.match(/(?:^|;\s*)__o=([^;]+)/)
+        if (!m) return
+        var target = decodeURIComponent(m[1])
+        if (target === window.location.hostname) return
+        var p = window.location.pathname
+        // Never bounce the sidecar path (would recurse) or /magic-link (the URL
+        // is already authoritatively stamped by the backend with the user's
+        // originDomain, and verify-token must run on the landing host so it can
+        // overwrite stale __o cookies).
+        if (p === '/_migrate' || p === '/magic-link') return
+        var rest = window.location.search + window.location.hash
+        window.location.replace('/_migrate?to=' + encodeURIComponent(p + rest))
+      })()
+    </script>
+    <script
+      type="module"
+      src="/src/main.ts"
+    ></script>
+  </body>
+</html>

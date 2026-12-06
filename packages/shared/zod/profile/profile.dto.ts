@@ -1,0 +1,165 @@
+import { z } from 'zod'
+
+import { ProfileSchema, UserSchema } from '../generated'
+
+import { PublicTagSchema } from '../tag/tag.dto'
+import { PublicImageSchema } from '@zod/image/image.dto'
+import { LocationSchema } from '@zod/dto/location.dto'
+import { EmailPreferencesSchema, UpdateEmailPreferencesSchema } from '@zod/user/emailPreference.dto'
+import {
+  baseFields,
+  socialFields,
+  datingFields,
+  datingPreferencesFields,
+  locationFields,
+  ownerFields,
+  profileOptInFields,
+  userOptInFields,
+} from './profile.fields'
+
+const PublicScalarsSchema = ProfileSchema.pick({
+  ...baseFields,
+  ...socialFields,
+}).extend({
+  isDatingActive: z.literal(false),
+})
+
+const PublicDatingScalarsSchema = ProfileSchema.pick({
+  ...baseFields,
+  ...socialFields,
+  ...datingFields,
+}).extend({
+  isDatingActive: z.literal(true),
+})
+
+export const ProfileUnionSchema = z.discriminatedUnion('isDatingActive', [
+  // when isDatingActive = false, use the base
+  PublicScalarsSchema,
+  // when isDatingActive = true, require the dating picks
+  PublicDatingScalarsSchema,
+])
+
+export const PublicProfileSchema = ProfileUnionSchema.and(
+  z.object({
+    location: LocationSchema,
+    profileImages: z.array(PublicImageSchema).default([]),
+    tags: z.array(PublicTagSchema).default([]),
+    introSocial: z.string().default(''),
+    introDating: z.string().default(''),
+  })
+)
+export type PublicProfile = z.infer<typeof PublicProfileSchema>
+
+export const PublicProfileArraySchema = z.array(PublicProfileSchema)
+
+export const OwnerScalarsSchema = ProfileSchema.pick({
+  ...baseFields,
+  ...socialFields,
+  ...datingFields,
+  ...ownerFields,
+  // Read-only, true if any gallery image has a face. Gates whether the owner may
+  // see other profiles' photos.
+  hasFace: true,
+})
+
+export const LocalizedStringSchema = z.record(z.string(), z.string()).default({})
+// API -> client DTO
+export const OwnerProfileSchema = OwnerScalarsSchema.extend({
+  introSocialLocalized: LocalizedStringSchema,
+  introDatingLocalized: LocalizedStringSchema,
+
+  profileImages: z.array(PublicImageSchema).default([]),
+  tags: z.array(PublicTagSchema).default([]),
+  location: LocationSchema,
+})
+export type OwnerProfile = z.infer<typeof OwnerProfileSchema>
+
+export type OwnerOrPublicProfile = OwnerProfile | PublicProfile
+
+export const editableFields = {
+  ...socialFields,
+  ...datingFields,
+  isDatingActive: true,
+  isSocialActive: true,
+} as const
+
+// Intros arrive per locale; trimmed so that a blank intro is stored as ''.
+const LocalizedIntroInputSchema = z.record(z.string(), z.string().trim()).optional()
+
+// Client -> API DTO profile editing payload
+export const UpdateProfilePayloadSchema = ProfileSchema.pick({
+  ...editableFields,
+  ...locationFields,
+  isCallable: true,
+})
+  .extend({
+    tags: z.array(z.string().cuid()),
+    introSocialLocalized: LocalizedIntroInputSchema,
+    introDatingLocalized: LocalizedIntroInputSchema,
+  })
+  .partial()
+
+export type UpdateProfilePayload = z.infer<typeof UpdateProfilePayloadSchema>
+
+// Client -> API DTO profile creation payload (includes dating preference fields)
+export const CreateProfilePayloadSchema = ProfileSchema.pick({
+  ...editableFields,
+  ...datingPreferencesFields,
+  ...locationFields,
+  isCallable: true,
+})
+  .extend({
+    tags: z.array(z.string().cuid()),
+    introSocialLocalized: LocalizedIntroInputSchema,
+    introDatingLocalized: LocalizedIntroInputSchema,
+  })
+  .partial()
+
+export type CreateProfilePayload = z.infer<typeof CreateProfilePayloadSchema>
+
+const OptInFlagsSchema = ProfileSchema.pick(profileOptInFields).merge(
+  UserSchema.pick(userOptInFields)
+)
+
+export const ProfileOptInSettingsSchema = OptInFlagsSchema.extend({
+  emailPreferences: EmailPreferencesSchema,
+})
+export type ProfileOptInSettings = z.infer<typeof ProfileOptInSettingsSchema>
+
+export const UpdateProfileOptInPayloadSchema = OptInFlagsSchema.partial()
+  .extend({ emailPreferences: UpdateEmailPreferencesSchema.optional() })
+  .strict()
+  .refine((data) => Object.keys(data).length > 0, {
+    message:
+      'At least one field (isCallable, isPushNotificationEnabled, or emailPreferences) is required',
+  })
+export type UpdateProfileOptInPayload = z.infer<typeof UpdateProfileOptInPayloadSchema>
+
+// Client -> API DTO used in conversations
+export const ProfileSummarySchema = z.object({
+  id: z.string(),
+  publicName: z.string(),
+  profileImages: z.array(PublicImageSchema),
+  location: LocationSchema,
+})
+
+export type ProfileSummary = z.infer<typeof ProfileSummarySchema>
+
+// Lightweight recipient type for messaging — only needs id
+export type MessageRecipient = Pick<ProfileSummary, 'id'>
+
+export const ProfileScopeSchema = z.enum(['social', 'dating'])
+
+export type ProfileScope = z.infer<typeof ProfileScopeSchema>
+
+export const UpdateProfileScopeSchemaPayload = z.object({
+  isDatingActive: z.boolean(),
+})
+
+export type UpdateProfileScopePayload = z.infer<typeof UpdateProfileScopeSchemaPayload>
+
+export const BlockProfilePayloadSchema = z.object({
+  targetId: z.string().cuid(), // The profile being blocked/unblocked
+})
+
+export type BlockProfilePayload = z.infer<typeof BlockProfilePayloadSchema>

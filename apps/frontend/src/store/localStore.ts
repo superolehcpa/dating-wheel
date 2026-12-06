@@ -1,0 +1,84 @@
+// import { type ToastMessage } from '@/lib/toast'
+import { defineStore } from 'pinia'
+import { bus } from '@/lib/bus'
+import type { ProfileScope } from '@zod/profile/profile.dto'
+
+export type SendMode = 'enter' | 'click'
+
+export interface LocalState {
+  messageDrafts: Record<string, string>
+  language: string | null
+  currentScope: ProfileScope | null
+  sendMode: SendMode
+}
+
+export const useLocalStore = defineStore('local', {
+  state: (): LocalState => ({
+    messageDrafts: {},
+    language: null,
+    currentScope: null,
+    sendMode: 'click',
+  }),
+  getters: {
+    getLanguage: (state) => state.language,
+    getCurrentScope: (state) => state.currentScope,
+    getMessageDraft: (state) => (id: string) => state.messageDrafts[id] || '',
+    getSendMode: (state) => state.sendMode,
+  },
+  actions: {
+    setMessageDraft(profileId: string, message: string) {
+      this.messageDrafts[profileId] = message
+      localStorage.setItem('messageDrafts', JSON.stringify(this.messageDrafts))
+    },
+    async initialize() {
+      const stored = localStorage.getItem('messageDrafts')
+      if (stored) {
+        try {
+          this.messageDrafts = JSON.parse(stored)
+        } catch {
+          this.messageDrafts = {}
+        }
+      }
+
+      const lang = localStorage.getItem('language')
+      if (lang) this.language = lang
+      const scope = localStorage.getItem('currentScope')
+      if (scope) this.currentScope = scope as ProfileScope
+      const sendMode = localStorage.getItem('sendMode')
+      if (sendMode === 'enter' || sendMode === 'click') this.sendMode = sendMode
+
+      bus.on('auth:logout', this.cleanUp)
+    },
+    async cleanUp() {
+      this.messageDrafts = {}
+      this.language = null
+      this.currentScope = null
+      this.sendMode = 'click'
+      localStorage.clear()
+    },
+    setLanguage(lang: string) {
+      this.language = lang
+      localStorage.setItem('language', lang)
+    },
+    setCurrentScope(scope: ProfileScope | null) {
+      this.currentScope = scope
+      if (scope) localStorage.setItem('currentScope', scope)
+      else localStorage.removeItem('currentScope')
+    },
+    setSendMode(mode: SendMode) {
+      this.sendMode = mode
+      localStorage.setItem('sendMode', mode)
+    },
+    // setFlashMessage(message: string, type: string) {
+    //   this.flashMessage = {
+    //     message: message,
+    //     type: type,
+    //   } as ToastMessage
+    // },
+    // getFlashMessage() {
+    //   const message = this.flashMessage
+    //   this.flashMessage = null
+    //   return message
+    // },
+  },
+})
