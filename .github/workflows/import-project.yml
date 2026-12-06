@@ -16,13 +16,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git fetch ./dating-wheel.bundle refs/heads/feat/velvetdates
-          source_commit=$(git rev-parse FETCH_HEAD)
-          test "$source_commit" = ee6af34e3c5447f1f72c9bbfa0f24b505c863859
+          git bundle unbundle ./dating-wheel.bundle
+          source_commit=ee6af34e3c5447f1f72c9bbfa0f24b505c863859
+          test "$(git rev-parse $source_commit^{tree})" = d635947607aec993fe76b49ed4e33818ea8a2e30
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git read-tree "$source_commit"
           git restore --source=HEAD --staged -- .github/workflows/
           tree=$(git write-tree)
-          commit=$(git commit-tree "$tree" -p HEAD -p "$source_commit" -m 'Restore Dating Wheel source and project history')
+          commit=$(git commit-tree "$tree" -p HEAD -m 'Restore Dating Wheel source tree')
           git push origin "$commit:refs/heads/main"
