@@ -1,0 +1,28 @@
+name: Import Dating Wheel
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-project.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restore project and history
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch ./dating-wheel.bundle refs/heads/feat/velvetdates
+          source_commit=$(git rev-parse FETCH_HEAD)
+          test "$source_commit" = ee6af34e3c5447f1f72c9bbfa0f24b505c863859
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git read-tree "$source_commit"
+          git restore --source=HEAD --staged -- .github/workflows/
+          tree=$(git write-tree)
+          commit=$(git commit-tree "$tree" -p HEAD -p "$source_commit" -m 'Restore Dating Wheel source and project history')
+          git push origin "$commit:refs/heads/main"
